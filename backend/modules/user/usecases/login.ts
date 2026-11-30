@@ -1,8 +1,8 @@
 import bcrypt from 'bcrypt';
 
-import { ADMIN } from '../../../shared/authentication.js';
 import {databaseStrategy,type DatabaseProvider} from '../../../shared/index.js';
 import { USER_NOT_FOUND } from '../repositories/index.js';
+import { hasValidLoginIdentity } from './loginPolicy.js';
 import { PublicUser } from './publicUser.js';
 import type { UserResult } from './types.js';
 import type { IUserRepository } from '../repositories/index.js';
@@ -37,11 +37,7 @@ export class LoginUserUsecase {
       return INVALID;
     }
 
-    if (user.tipoUsu === ADMIN) {
-      if (!matricula || user.matricula !== matricula.trim()) {
-        return INVALID;
-      }
-    } else if (!cpf || user.cpf !== cpf) {
+    if (!hasValidLoginIdentity(user, matricula, cpf)) {
       return INVALID;
     }
 
@@ -57,4 +53,4 @@ export class LoginUserFactory {
   public static factory(provider: DatabaseProvider) {
     return new LoginUserUsecase(databaseStrategy[provider]().user);
   }
-}
+} 

@@ -1,21 +1,17 @@
-import { ADMIN } from '../../../shared/authentication.js';
 import {databaseStrategy,type DatabaseProvider} from '../../../shared/index.js';
+import { resolveLoanListScope, type LoanActor } from './loanPolicy.js';
 import { loanFailure } from './types.js';
 import type { ILoanRepository, LoanListItem } from '../repositories/index.js';
 import type { LoanResponse } from './types.js';
 
-type Actor = { id: string; tipoUsu: string };
-
 export class ListLoansUsecase {
   constructor(private readonly loanRepository: ILoanRepository) {}
 
-  public async execute(
-    actor: Actor,
-  ): Promise<LoanResponse<Array<LoanListItem>>> {
-    const result =
-      actor.tipoUsu === ADMIN
-        ? await this.loanRepository.list()
-        : await this.loanRepository.listByUser(actor.id);
+  public async execute(actor: LoanActor): Promise<LoanResponse<Array<LoanListItem>>> {
+    const scope = resolveLoanListScope(actor);
+    const result = scope.type === 'all'
+      ? await this.loanRepository.list()
+      : await this.loanRepository.listByUser(scope.userId);
 
     if (result.isFail || !result.success) {
       return loanFailure(

@@ -226,7 +226,3 @@ export class UserRepository implements IUserRepository {
     }
   }
 }
-
-
-// TERMINAR DE ARRUMAR AS REGRAS DE NEGOCIO E VER SE TODAS SÃ TOTALMENTE NECESSARIAS
-// PARA O CASO DE USU 

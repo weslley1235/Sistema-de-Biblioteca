@@ -87,7 +87,7 @@ export class MysqlUserRepository implements IUserRepository {
   }
 
   private toEntity(row: UserRow): User {
-    const result = User.create({
+    return new User({
       id: row.id,
       nome: row.nome,
       email: row.email,
@@ -100,12 +100,6 @@ export class MysqlUserRepository implements IUserRepository {
       city: row.city,
       street: row.street,
     });
-
-    if (result.isFail || !result.success) {
-      throw new Error(result.error?.message ?? 'Dados inválidos para o usuário');
-    }
-
-    return result.success.value;
   }
 
   public async save(user: User, passwordHash: string): Promise<Response<void>> {
