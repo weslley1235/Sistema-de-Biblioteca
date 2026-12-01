@@ -3,7 +3,6 @@ import type { User } from '../entities/index.js';
 
 type LoginIdentity = Pick<User, 'tipoUsu' | 'matricula' | 'cpf'>;
 
-/** Confere o identificador adicional exigido para cada tipo de usuário. */
 export function hasValidLoginIdentity(
   user: LoginIdentity,
   matricula?: string,
