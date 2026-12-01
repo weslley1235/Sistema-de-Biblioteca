@@ -1,5 +1,7 @@
-import {databaseStrategy,type DatabaseProvider} from '../../../shared/index.js';
-import type { IUserRepository } from '../repositories/index.js';
+import { RowDataPacket } from 'mysql2';
+import mysqlDatabase from '../../../../database/mysql.js';
+import { type DatabaseProvider } from '../../../shared/index.js';
+import database from '../../../../database/db.js';
 
 export type ListedUser = {
   id: string;
@@ -15,34 +17,29 @@ export type ListedUser = {
 };
 
 export class ListUsersUsecase {
-  constructor(private readonly userRepository: IUserRepository) {}
+  constructor(private readonly provider: DatabaseProvider) {}
 
   public async execute(): Promise<ListedUser[]> {
-    const result = await this.userRepository.list();
+    const sqlInstruction =
+      'SELECT id, nome, email, tel, tipoUsu, cpf, cep, state, city, street FROM usuarios ORDER BY nome';
 
-    if (result.isFail || !result.success) {
-      throw new Error(result.error?.message ?? 'Erro ao listar usuários');
+    if (this.provider === 'postgresql') {
+      const result = await database.query<ListedUser>(sqlInstruction);
+
+      return result.rows;
     }
 
-    return result.success.value.map(
-      ({ id, nome, email, tel, cpf, tipoUsu, cep, state, city, street }) => ({
-        id,
-        nome,
-        email,
-        tel,
-        tipoUsu,
-        cep,
-        state,
-        city,
-        street,
-        cpf: `${cpf.slice(0, 3)}${'*'.repeat(Math.max(0, cpf.length - 5))}${cpf.slice(-2)}`,
-      }),
-    );
+    const [result] =
+      await mysqlDatabase.query<Array<ListedUser & RowDataPacket>>(
+        sqlInstruction,
+      );
+
+    return result;
   }
 }
 
 export class ListUsersFactory {
   public static factory(provider: DatabaseProvider) {
-    return new ListUsersUsecase(databaseStrategy[provider]().user);
+    return new ListUsersUsecase(provider);
   }
 }

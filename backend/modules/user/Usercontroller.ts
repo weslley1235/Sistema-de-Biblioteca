@@ -32,13 +32,6 @@ type CepParams = FastifyRequest<{
   };
 }>;
 
-type CepResponse = {
-  cep: string;
-  state: string;
-  city: string;
-  street: string;
-};
-
 export class UserController {
   constructor(
     private readonly provider: DatabaseProvider = getDatabaseProvider(),
@@ -67,7 +60,7 @@ export class UserController {
     await request.session.save();
   }
 
-  public async register(request: FastifyRequest, reply: FastifyReply) {
+  public async registerAdmin(request: FastifyRequest, reply: FastifyReply) {
     try {
       const validation = userValidation(request.body);
 
@@ -75,16 +68,33 @@ export class UserController {
         return this.sendInvalidData(reply, validation.error);
       }
 
-      const usuario = request.session.get('usuario');
+      const registerUserUsecase = RegisterUserFactory.factory(this.provider);
+      const result = await registerUserUsecase.execute(validation.data);
 
-      if (
-        validation.data.tipoUsu === 'administracao' &&
-        usuario?.tipoUsu !== 'administracao'
-      ) {
-        return reply.code(403).send({
-          message:
-            'Somente um administrador pode cadastrar outro administrador',
-        });
+      if (result.status !== 201 || !result.user) {
+        return reply.code(result.status).send(result);
+      }
+
+      return reply.code(201).send({
+        message: result.message,
+        matricula: result.matricula,
+      });
+    } catch (error) {
+      return this.sendServerError(
+        request,
+        reply,
+        error,
+        'Erro ao cadastrar usuário',
+      );
+    }
+  }
+
+  public async registerRegular(request: FastifyRequest, reply: FastifyReply) {
+    try {
+      const validation = userValidation(request.body);
+
+      if (!validation.success) {
+        return this.sendInvalidData(reply, validation.error);
       }
 
       const registerUserUsecase = RegisterUserFactory.factory(this.provider);

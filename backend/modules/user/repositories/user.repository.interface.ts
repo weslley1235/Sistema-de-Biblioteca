@@ -9,10 +9,11 @@ export type UserCredentials = {
 };
 
 export interface IUserRepository {
-  save(user: User, passwordHash: string): Promise<Response<void>>;
+  save(user: User): Promise<Response<void>>;
   list(): Promise<Response<Array<User>>>;
   findById(id: string): Promise<Response<User>>;
   findByEmail(email: string): Promise<Response<User>>;
+  findByIdAndEmail(id: string, email: string): Promise<Response<User>>;
   findByCpf(cpf: string): Promise<Response<User>>;
   findCredentialsByEmail(email: string): Promise<Response<UserCredentials>>;
   update(user: User): Promise<Response<void>>;

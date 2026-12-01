@@ -1,80 +1,93 @@
-import  axios ,  {  isCancel ,  AxiosError  }  from  'axios' ;
 import { v4 as uuidv4 } from 'uuid';
-import bcrypt from 'bcrypt';
-
-//
 
 import { ADMIN } from '../../../shared/authentication.js';
-import { generateMatricula } from '../../../shared/matricula.js';
-import {databaseStrategy,type DatabaseProvider,type Response} from '../../../shared/index.js';
+import {
+  databaseStrategy,
+  type DatabaseProvider,
+} from '../../../shared/index.js';
 import { User as UserEntity } from '../entities/index.js';
-import { USER_NOT_FOUND } from '../repositories/index.js';
-import { PublicUser } from './publicUser.js';
 import type { UserResult } from './types.js';
 import type { UserInput } from '../validator.js';
 import type { IUserRepository } from '../repositories/index.js';
-
-function alreadyExists(result: Response<UserEntity>): boolean {
-  if (!result.isFail) return true;
-  if (result.error?.message === USER_NOT_FOUND) return false;
-
-  throw new Error(result.error?.message ?? 'Erro ao consultar usuário');
-}
 
 export class RegisterUserUsecase {
   constructor(private readonly userRepository: IUserRepository) {}
 
   public async execute(data: UserInput): Promise<UserResult> {
     try {
-      if (alreadyExists(await this.userRepository.findByEmail(data.email))) {
-        return { status: 409, message: 'Esse email já está cadastrado' };
+      const findByEmail = await this.userRepository.findByIdAndEmail(
+        data.cpf,
+        data.email,
+      );
+      let userAlreadyExists = !findByEmail.isFail;
+
+      if (userAlreadyExists) {
+        return {
+          status: 409,
+          message: 'Esse email ou CPF já estão cadastrados',
+        };
       }
 
-      if (alreadyExists(await this.userRepository.findByCpf(data.cpf))) {
-        return { status: 409, message: 'Esse CPF já está cadastrado' };
+      const generatePassword = await UserEntity.generatePassword(data.password);
+
+      if (generatePassword.isFail) {
+        return {
+          message: generatePassword.error?.message as string,
+          status: 402,
+        };
       }
 
-      const matricula =
-        data.tipoUsu === ADMIN ? generateMatricula() : undefined;
-
-      const user = new UserEntity({
+      const user = UserEntity.create({
         id: uuidv4(),
         nome: data.nome,
         email: data.email,
         cpf: data.cpf,
         tel: data.tel,
         tipoUsu: data.tipoUsu,
-        matricula,
         cep: data.cep,
         state: data.state,
         city: data.city,
         street: data.street,
+        password: generatePassword.success?.value as string,
+        matricula:
+          data.tipoUsu === ADMIN ? UserEntity.generateMatricula() : undefined,
       });
 
-      const validation = user.validate();
-
-      if (validation.isFail) {
+      if (user.isFail) {
         return {
           status: 400,
-          message: validation.error?.message ?? 'Usuário inválido',
+          message: user.error?.message as string,
         };
       }
-
-      const passwordHash = await bcrypt.hash(data.password, 10);
-      const saved = await this.userRepository.save(user, passwordHash);
+      const saved = await this.userRepository.save(
+        user.success?.value as UserEntity,
+      );
 
       if (saved.isFail) {
         return {
-          status: 500,
+          status: 402,
           message: saved.error?.message ?? 'Erro ao cadastrar usuário',
         };
       }
 
+      const userPresenter = user.success?.value as UserEntity;
+
       return {
         status: 201,
         message: 'Usuário cadastrado com sucesso',
-        user: PublicUser.execute(user),
-        matricula,
+        user: {
+          cep: userPresenter.cep,
+          city: userPresenter.city,
+          cpf: userPresenter.cpf,
+          email: userPresenter.email,
+          id: userPresenter.id,
+          nome: userPresenter.nome,
+          state: userPresenter.state,
+          street: userPresenter.street,
+          tel: userPresenter.tel,
+          tipoUsu: userPresenter.tipoUsu,
+        },
+        matricula: userPresenter.getMatricula,
       };
     } catch (error) {
       return {

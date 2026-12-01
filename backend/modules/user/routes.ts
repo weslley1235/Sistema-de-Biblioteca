@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 
-import { requireAdminApi, requireLoginApi } from '../../shared/authentication';
+import { isAdmin, privateEndpoint } from '../../shared/authentication';
 import { UserController } from './Usercontroller';
 import { getDatabaseProvider } from '../../shared';
 
@@ -13,7 +13,7 @@ export default async function userRoutes(server: FastifyInstance) {
     userController.login(request, reply),
   );
 
-  server.get('/user/me', { preHandler: requireLoginApi }, (request, reply) =>
+  server.get('/user/me', { preHandler: privateEndpoint }, (request, reply) =>
     userController.currentUser(request, reply),
   );
 
@@ -21,23 +21,27 @@ export default async function userRoutes(server: FastifyInstance) {
     userController.buscarCep(request, reply),
   );
 
-  server.post('/user', (request, reply) =>
-    userController.register(request, reply),
+  server.post('/create/user/admin', { preHandler: isAdmin }, (request, reply) =>
+    userController.registerAdmin(request, reply),
   );
 
-  server.get('/user', { preHandler: requireAdminApi }, (request, reply) =>
+  server.post('/create/user/regular', (request, reply) =>
+    userController.registerRegular(request, reply),
+  );
+
+  server.get('/user', { preHandler: privateEndpoint }, (request, reply) =>
     userController.list(request, reply),
   );
 
   server.put<IdRoute>(
     '/user/:id',
-    { preHandler: requireAdminApi },
+    { preHandler: privateEndpoint },
     (request, reply) => userController.update(request, reply),
   );
 
   server.delete<IdRoute>(
     '/user/:id',
-    { preHandler: requireAdminApi },
+    { preHandler: privateEndpoint },
     (request, reply) => userController.destroy(request, reply),
   );
 }

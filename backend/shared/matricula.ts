@@ -1,13 +1,13 @@
-import { randomInt } from 'node:crypto';
+// import { randomInt } from 'node:crypto';
 
-const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-export function generateMatricula(size = 10): string {
-  let result = '';
+// export function generateMatricula(size = 10): string {
+//   let result = '';
 
-  for (let i = 0; i < size; i++) {
-    result += CHARS[randomInt(CHARS.length)];
-  }
+//   for (let i = 0; i < size; i++) {
+//     result += CHARS[randomInt(CHARS.length)];
+//   }
 
-  return result;
-}
+//   return result;
+// }

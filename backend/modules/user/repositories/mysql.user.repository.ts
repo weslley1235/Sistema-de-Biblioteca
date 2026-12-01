@@ -9,7 +9,7 @@ import type {
   UserCredentials,
 } from './user.repository.interface';
 
-type UserRow = RowDataPacket & {
+export type UserRow = RowDataPacket & {
   id: string;
   nome: string;
   email: string;
@@ -86,8 +86,8 @@ export class MysqlUserRepository implements IUserRepository {
     });
   }
 
-  private toEntity(row: UserRow): User {
-    return new User({
+  private toEntity(row: UserRow): Response<User> {
+    return User.create({
       id: row.id,
       nome: row.nome,
       email: row.email,
@@ -99,10 +99,11 @@ export class MysqlUserRepository implements IUserRepository {
       state: row.state,
       city: row.city,
       street: row.street,
+      password: row.senha,
     });
   }
 
-  public async save(user: User, passwordHash: string): Promise<Response<void>> {
+  public async save(user: User): Promise<Response<void>> {
     return this.attempt('Houve um erro ao salvar o usuário', async () => {
       await mysqlDatabase.query(
         `INSERT INTO usuarios (id, nome, email, cpf, tel, tipousu, senha, matricula, cep, state, city, street)
@@ -114,7 +115,7 @@ export class MysqlUserRepository implements IUserRepository {
           user.cpf,
           user.tel,
           user.tipoUsu,
-          passwordHash,
+          user.password,
           user.matricula ?? null,
           user.cep,
           user.state,
@@ -128,22 +129,121 @@ export class MysqlUserRepository implements IUserRepository {
   }
 
   public async list(): Promise<Response<Array<User>>> {
-    return this.attempt('Houve um erro ao listar os usuários', async () => {
-      const rows = await this.select('SELECT * FROM usuarios ORDER BY nome');
+    try {
+      const [query] = await mysqlDatabase.query<Array<UserRow>>(
+        'SELECT * FROM usuarios ORDER BY nome',
+      );
+
+      const userList = query.map(this.toEntity);
+
+      const hasError = userList.find((item) => item.isFail) !== undefined;
+      if (hasError) {
+        return {
+          isFail: true,
+          error: {
+            message: 'Uma das entidades não pôde ser montada',
+            metadata: hasError,
+          },
+        };
+      }
 
       return {
         isFail: false,
-        success: { value: rows.map((row) => this.toEntity(row)) },
+        success: { value: userList.map((item) => item.success?.value as User) },
       };
-    });
+    } catch (error: any) {
+      return {
+        isFail: true,
+        error: {
+          message:
+            error.message ??
+            'Houve um erro inesperado ao buscar o usuário pelo email',
+        },
+      };
+    }
   }
 
-  public findById(id: string): Promise<Response<User>> {
-    return this.findOne('id', id);
+  public async findByIdAndEmail(
+    id: string,
+    email: string,
+  ): Promise<Response<User>> {
+    try {
+      const query = await this.select(
+        `SELECT * FROM usuarios WHERE id = ? AND email = ?`,
+        [id, email],
+      );
+
+      if (query.length === 0) {
+        return {
+          isFail: true,
+          error: { message: 'Usuário não encontrado' },
+        };
+      }
+
+      return this.toEntity(query[0]);
+    } catch (error: any) {
+      return {
+        isFail: true,
+        error: {
+          message:
+            error.message ??
+            'Houve um erro inesperado ao buscar o usuário pelo email',
+        },
+      };
+    }
   }
 
-  public findByEmail(email: string): Promise<Response<User>> {
-    return this.findOne('email', email);
+  public async findById(id: string): Promise<Response<User>> {
+    try {
+      const query = await this.select(`SELECT * FROM usuarios WHERE id = ?`, [
+        id,
+      ]);
+
+      if (query.length === 0) {
+        return {
+          isFail: true,
+          error: { message: 'Usuário não encontrado' },
+        };
+      }
+
+      return this.toEntity(query[0]);
+    } catch (error: any) {
+      return {
+        isFail: true,
+        error: {
+          message:
+            error.message ??
+            'Houve um erro inesperado ao buscar o usuário pelo email',
+        },
+      };
+    }
+  }
+
+  public async findByEmail(email: string): Promise<Response<User>> {
+    try {
+      const query = await this.select(
+        `SELECT * FROM usuarios WHERE email = ?`,
+        [email],
+      );
+
+      if (query.length === 0) {
+        return {
+          isFail: true,
+          error: { message: 'Usuário não encontrado' },
+        };
+      }
+
+      return this.toEntity(query[0]);
+    } catch (error: any) {
+      return {
+        isFail: true,
+        error: {
+          message:
+            error.message ??
+            'Houve um erro inesperado ao buscar o usuário pelo email',
+        },
+      };
+    }
   }
 
   public findByCpf(cpf: string): Promise<Response<User>> {
