@@ -1,4 +1,5 @@
 node_modules/
+front/dist/
 .yarn/
 .env
 .env.*

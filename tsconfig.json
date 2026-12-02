@@ -12,5 +12,5 @@
     "forceConsistentCasingInFileNames": true
   },
   "include": [ "server.ts", "backend", "database", "types"],
-  "exclude": ["node_modules", "front"]
+  "exclude": ["node_modules"]
 }

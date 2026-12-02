@@ -161,6 +161,10 @@ export class User implements IEntity {
     };
   }
 
+  public static restore(props: UserProps): User {
+    return new User(props);
+  }
+
   public get isAdmin(): boolean {
     return this.tipoUsu === 'administracao';
   }

@@ -8,20 +8,26 @@ import {
 import { User as UserEntity } from '../entities/index.js';
 import type { UserResult } from './types.js';
 import type { UserInput } from '../validator.js';
-import type { IUserRepository } from '../repositories/index.js';
+import { USER_NOT_FOUND, type IUserRepository } from '../repositories/index.js';
 
 export class RegisterUserUsecase {
   constructor(private readonly userRepository: IUserRepository) {}
 
   public async execute(data: UserInput): Promise<UserResult> {
     try {
-      const findByEmail = await this.userRepository.findByIdAndEmail(
-        data.cpf,
-        data.email,
+      const [byEmail, byCpf] = await Promise.all([
+        this.userRepository.findByEmail(data.email),
+        this.userRepository.findByCpf(data.cpf),
+      ]);
+      const lookupError = [byEmail, byCpf].find(
+        (result) => result.isFail && result.error?.message !== USER_NOT_FOUND,
       );
-      let userAlreadyExists = !findByEmail.isFail;
 
-      if (userAlreadyExists) {
+      if (lookupError) {
+        throw new Error(lookupError.error?.message ?? 'Erro ao validar usuário');
+      }
+
+      if (!byEmail.isFail || !byCpf.isFail) {
         return {
           status: 409,
           message: 'Esse email ou CPF já estão cadastrados',
