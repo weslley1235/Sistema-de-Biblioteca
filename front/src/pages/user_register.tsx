@@ -31,6 +31,7 @@ function UserRegister() {
           >
             Login
           </button>
+
           <button
             type="button"
             id="abaCadastro"
