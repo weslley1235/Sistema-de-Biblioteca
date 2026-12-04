@@ -97,12 +97,20 @@ export class UserController {
         return this.sendInvalidData(reply, validation.error);
       }
 
+      if (validation.data.tipoUsu === 'administracao') {
+        return reply.code(403).send({
+          message: 'A criação de administradores exige uma sessão administrativa',
+        });
+      }
+
       const registerUserUsecase = RegisterUserFactory.factory(this.provider);
       const result = await registerUserUsecase.execute(validation.data);
 
       if (result.status !== 201 || !result.user) {
         return reply.code(result.status).send(result);
       }
+
+      await this.startSession(request, result.user);
 
       return reply.code(201).send({
         message: result.message,
@@ -121,7 +129,7 @@ export class UserController {
   public async buscarCep(request: CepParams, reply: FastifyReply) {
     const { cep } = request.params;
 
-    if (!/^\d{8o}$/.test(cep)) {
+    if (!/^\d{8}$/.test(cep)) {
       return reply.code(400).send({
         message: 'O CEP deve conter 8 números',
       });
@@ -138,7 +146,10 @@ export class UserController {
       response = await getAddressUsecase.execute(cep);
 
       if (response.isFail) {
-        console.error(response.error?.metadata);
+        request.log.error(
+          { message: response.error?.message },
+          'Both CEP providers failed',
+        );
 
         return reply.code(401).send({
           message: response.error?.message,
@@ -242,6 +253,7 @@ export class UserController {
       const cpf = usuario.cpf;
 
       return reply.send({
+        id: usuario.id,
         nome: usuario.nome,
         email: usuario.email,
         tel: usuario.tel,

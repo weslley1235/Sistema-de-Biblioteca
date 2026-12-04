@@ -98,15 +98,11 @@ export async function requireBookListApi(
   request: FastifyRequest,
   reply: FastifyReply,
 ) {
-  if (!request.session.get('usuario')) {
-    return reply.code(401).send({ message: 'Usuário não autenticado' });
-  }
-
   const query = request.query as { inactive?: string };
 
   if (query.inactive === 'true') {
-    return reply.code(403).send({ message: 'Acesso restrito à administração' });
+    return await requireAdminApi(request, reply);
   }
 
-  return await isAdmin(request, reply);
+  return await requireLoginApi(request, reply);
 }

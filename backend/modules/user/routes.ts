@@ -29,7 +29,7 @@ export default async function userRoutes(server: FastifyInstance) {
     userController.registerRegular(request, reply),
   );
 
-  server.get('/user', { preHandler: privateEndpoint }, (request, reply) =>
+  server.get('/user', { preHandler: isAdmin }, (request, reply) =>
     userController.list(request, reply),
   );
 

@@ -9,13 +9,15 @@ export class Axios implements IHttpRequest {
   ): Promise<Response<Result>> {
     try {
       const resposta = await axios.request({
-        baseURL: configs.endpoint,
+        url: configs.endpoint,
         params: configs.params,
       });
 
       return {
         isFail: false,
-        success: resposta.data,
+        success: {
+          value: resposta.data,
+        },
       };
     } catch (error: any) {
       return {

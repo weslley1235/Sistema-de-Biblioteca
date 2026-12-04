@@ -325,7 +325,7 @@
   min-width: 0;
 }
 
-.formulario-livro label {
+.formulario-livro .campo-formulario {
   margin-bottom: 7px;
   color: var(--texto-suave);
   font-size: 12px;

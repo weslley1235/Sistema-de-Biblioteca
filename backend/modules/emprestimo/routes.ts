@@ -12,11 +12,13 @@ type IdRoute = {
 export default async function loanRoutes(server: FastifyInstance) {
   const loanController = new LoanController();
 
-  server.get('/livros-emprestados',{ preHandler: requireAdminPage },(request, reply) => reply.sendFile('html/livros_emprestados.html'));
+  server.get('/livros-emprestados',{ preHandler: requireAdminPage },(_request, reply) => reply.sendFile('index.html'));
 
-  server.get('/livros-disponiveis',{ preHandler: requireLoginPage },(request, reply) => reply.sendFile('html/livros_disponiveis.html'),);
+  server.get('/livros-disponiveis',{ preHandler: requireLoginPage },(_request, reply) => reply.sendFile('index.html'));
 
-  server.get('/novo-emprestimo',{ preHandler: requireLoginPage },(request, reply) => reply.sendFile('html/novo_emprestimo.html'));
+  server.get('/novo-emprestimo',{ preHandler: requireLoginPage },(_request, reply) => reply.sendFile('index.html'));
+
+  server.get('/emprestimo/livros-ativos',{ preHandler: requireLoginApi },(request, reply) => loanController.activeBooks(request, reply));
 
  
   server.post('/emprestimo',{ preHandler: requireLoginApi },(request, reply) => loanController.create(request, reply));

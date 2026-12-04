@@ -65,7 +65,7 @@ export class MysqlUserRepository implements IUserRepository {
       const [result] = await mysqlDatabase.query<ResultSetHeader>(sql, params);
 
       return result.affectedRows === 0
-        ? notFound('Usuário não encontrado')
+        ? notFound()
         : SUCCESS;
     });
   }
@@ -86,8 +86,8 @@ export class MysqlUserRepository implements IUserRepository {
     });
   }
 
-  private toEntity(row: UserRow): Response<User> {
-    return User.create({
+  private toEntity(row: UserRow): User {
+    return User.restore({
       id: row.id,
       nome: row.nome,
       email: row.email,
@@ -134,22 +134,9 @@ export class MysqlUserRepository implements IUserRepository {
         'SELECT * FROM usuarios ORDER BY nome',
       );
 
-      const userList = query.map(this.toEntity);
-
-      const hasError = userList.find((item) => item.isFail) !== undefined;
-      if (hasError) {
-        return {
-          isFail: true,
-          error: {
-            message: 'Uma das entidades não pôde ser montada',
-            metadata: hasError,
-          },
-        };
-      }
-
       return {
         isFail: false,
-        success: { value: userList.map((item) => item.success?.value as User) },
+        success: { value: query.map((row) => this.toEntity(row)) },
       };
     } catch (error: any) {
       return {
@@ -174,13 +161,10 @@ export class MysqlUserRepository implements IUserRepository {
       );
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
-      return this.toEntity(query[0]);
+      return { isFail: false, success: { value: this.toEntity(query[0]) } };
     } catch (error: any) {
       return {
         isFail: true,
@@ -200,13 +184,10 @@ export class MysqlUserRepository implements IUserRepository {
       ]);
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
-      return this.toEntity(query[0]);
+      return { isFail: false, success: { value: this.toEntity(query[0]) } };
     } catch (error: any) {
       return {
         isFail: true,
@@ -227,13 +208,10 @@ export class MysqlUserRepository implements IUserRepository {
       );
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
-      return this.toEntity(query[0]);
+      return { isFail: false, success: { value: this.toEntity(query[0]) } };
     } catch (error: any) {
       return {
         isFail: true,

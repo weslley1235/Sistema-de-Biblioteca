@@ -1,7 +1,7 @@
 
 import { PostBookRepository } from './backend/modules/books/repositories/book.repository';
 import {fastifyStatic,fastifyCookie,fastifySession,path,fileURLToPath} from './backend/config';
-import {ADMIN,requireLoginPage,requireAdminPage,requireLoginApi,requireAdminApi,requireBookListApi} from './backend/shared/authentication';
+import {requireAdminPage,requireAdminApi,requireBookListApi,requireLoginApi} from './backend/shared/authentication';
 import server from './backend/fastify';
 
 import userRoutes from './backend/modules/user/routes';
@@ -46,7 +46,7 @@ server.register(fastifySession, {
 });
 
 server.register(fastifyStatic, {
-  root: path.join(__dirname, 'front'),
+  root: path.join(__dirname, 'front', 'dist'),
 });
 
 server.register(fastifyStatic, {
@@ -55,13 +55,25 @@ server.register(fastifyStatic, {
   decorateReply: false,
 });
 
-server.get('/', (request, reply) => { return reply.sendFile('html/cadastro_usu.html')});
+server.get('/', (_request, reply) => reply.sendFile('index.html'));
 
-server.get('/index', { preHandler: requireAdminPage }, (request, reply) => {return reply.sendFile('html/index.html')});
+server.get('/login', (_request, reply) => reply.sendFile('index.html'));
 
-server.get('/usuarios', { preHandler: requireAdminPage }, (request, reply) => {return reply.sendFile('html/listaUsuarios.html')});
+server.get('/cadastro-usu', (_request, reply) => reply.sendFile('index.html'));
 
-server.get('/livros-inativos',{ preHandler: requireAdminPage },(request, reply) => { return reply.sendFile('html/livros_inativos.html')});
+server.get('/index', { preHandler: requireAdminPage }, (_request, reply) =>
+  reply.sendFile('index.html'),
+);
+
+server.get('/usuarios', { preHandler: requireAdminPage }, (_request, reply) =>
+  reply.sendFile('index.html'),
+);
+
+server.get(
+  '/livros-inativos',
+  { preHandler: requireAdminPage },
+  (_request, reply) => reply.sendFile('index.html'),
+);
 
 // Usuários e empréstimos
 
@@ -72,7 +84,7 @@ server.post('/livro', { preHandler: requireAdminApi }, (request, reply) => bookC
 
 server.get<ListRoute>('/livro',{ preHandler: requireBookListApi },(request, reply) => bookController.list(request, reply));
 
-server.get<FindRoute>('/livro/:id',{ preHandler: requireAdminApi },(request, reply) => bookController.detail(request, reply));
+server.get<FindRoute>('/livro/:id',{ preHandler: requireLoginApi },(request, reply) => bookController.detail(request, reply));
 
 server.put<UpdateRoute>('/livro/:id',{ preHandler: requireAdminApi },(request, reply) => bookController.update(request, reply));
 
@@ -91,6 +103,6 @@ try {
   await server.listen({ host: '0.0.0.0', port: PORT });
   console.log(`Servidor rodando na porta ${PORT}`);
 } catch (error) {
-  server.log.error(error);
+  console.error('Erro ao iniciar o servidor:', error);
   process.exit(1);
 }
