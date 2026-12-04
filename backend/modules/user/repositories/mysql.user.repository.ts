@@ -65,7 +65,7 @@ export class MysqlUserRepository implements IUserRepository {
       const [result] = await mysqlDatabase.query<ResultSetHeader>(sql, params);
 
       return result.affectedRows === 0
-        ? notFound('Usuário não encontrado')
+        ? notFound()
         : SUCCESS;
     });
   }
@@ -161,10 +161,7 @@ export class MysqlUserRepository implements IUserRepository {
       );
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
       return { isFail: false, success: { value: this.toEntity(query[0]) } };
@@ -187,10 +184,7 @@ export class MysqlUserRepository implements IUserRepository {
       ]);
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
       return { isFail: false, success: { value: this.toEntity(query[0]) } };
@@ -214,10 +208,7 @@ export class MysqlUserRepository implements IUserRepository {
       );
 
       if (query.length === 0) {
-        return {
-          isFail: true,
-          error: { message: 'Usuário não encontrado' },
-        };
+        return notFound();
       }
 
       return { isFail: false, success: { value: this.toEntity(query[0]) } };

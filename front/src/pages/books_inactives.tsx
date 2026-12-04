@@ -1,8 +1,83 @@
-import { useBooksInactives } from './js/books_inactives';
+import { useEffect, useState } from 'react';
+
+interface Livro {
+  id: string;
+  title: string;
+  autor: string;
+  ano: number;
+}
+
+export function useBooksInactives() {
+  const [livros, setLivros] = useState<Livro[]>([]);
+  const [mensagem, setMensagem] = useState('');
+
+  async function carregarLivros() {
+    try {
+      const resposta = await fetch('/livro?inactive=true');
+      if (!resposta.ok) throw new Error();
+      const dados: Livro[] = await resposta.json();
+      setLivros(Array.isArray(dados) ? dados : []);
+      setMensagem('');
+    } catch {
+      setMensagem('Erro ao carregar livros inativos.');
+    }
+  }
+
+  useEffect(() => {
+    let cancelado = false;
+
+    fetch('/livro?inactive=true')
+      .then(async (resposta) => {
+        if (!resposta.ok) throw new Error();
+        const dados: Livro[] = await resposta.json();
+
+        if (!cancelado) {
+          setLivros(Array.isArray(dados) ? dados : []);
+          setMensagem('');
+        }
+      })
+      .catch(() => {
+        if (!cancelado) setMensagem('Erro ao carregar livros inativos.');
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  async function reativarLivro(id: string) {
+    try {
+      const resposta = await fetch(`/livro/${id}?reactivate=true`, {
+        method: 'PUT',
+      });
+      if (!resposta.ok) throw new Error();
+      await carregarLivros();
+    } catch {
+      window.alert('Não foi possível reativar o livro.');
+    }
+  }
+
+  async function excluirLivro(id: string) {
+    if (!window.confirm('Excluir o livro e seu histórico de empréstimos?')) {
+      return;
+    }
+
+    try {
+      const resposta = await fetch(`/livro/${id}?definitive=true`, {
+        method: 'DELETE',
+      });
+      if (!resposta.ok) throw new Error();
+      await carregarLivros();
+    } catch {
+      window.alert('Não foi possível excluir o livro.');
+    }
+  }
+
+  return { livros, mensagem, reativarLivro, excluirLivro };
+}
 
 function BooksInactives() {
-  const { livros, mensagem, reativarLivro, excluirLivro } =
-    useBooksInactives();
+  const { livros, mensagem, reativarLivro, excluirLivro } = useBooksInactives();
 
   return (
     <>
@@ -24,8 +99,12 @@ function BooksInactives() {
                       <span className="bolinha" /> Inativo
                     </span>
                   </div>
-                  <p><strong>Autor:</strong> {livro.autor}</p>
-                  <p><strong>Ano:</strong> {livro.ano}</p>
+                  <p>
+                    <strong>Autor:</strong> {livro.autor}
+                  </p>
+                  <p>
+                    <strong>Ano:</strong> {livro.ano}
+                  </p>
                   <div className="botoes">
                     <button
                       type="button"
@@ -51,7 +130,9 @@ function BooksInactives() {
       <button type="button" onClick={() => (window.location.href = '/index')}>
         Voltar
       </button>
-      <a className="menu-botao" href="/logout">Sair</a>
+      <a className="menu-botao" href="/logout">
+        Sair
+      </a>
     </>
   );
 }

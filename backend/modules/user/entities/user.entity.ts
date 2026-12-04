@@ -1,7 +1,7 @@
-import { randomInt } from 'node:crypto';
 import bcrypt from 'bcrypt';
 
 import type { IEntity, Response } from '../../../shared/index';
+import { generateAdminMatricula } from './matricula.js';
 
 export type UserTypesProp = 'administracao' | 'usuario' | 'Professor' | 'Aluno';
 
@@ -132,7 +132,7 @@ export class User implements IEntity {
     if (props.tipoUsu === 'administracao') {
       if (
         !isFilledText(props.matricula) ||
-        !/^[A-Za-z0-9]{1,15}$/.test(props.matricula)
+        !/^adm-[A-Za-z0-9@#$!*&%?]{4}$/.test(props.matricula)
       ) {
         return { isFail: true, error: { message: 'Matrícula inválida' } };
       }
@@ -196,16 +196,8 @@ export class User implements IEntity {
     }
   }
 
-  public static generateMatricula(size = 10): string {
-    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-    let result = '';
-
-    for (let i = 0; i < size; i++) {
-      result += CHARS[randomInt(CHARS.length)];
-    }
-
-    return result;
+  public static generateMatricula(): string {
+    return generateAdminMatricula();
   }
 
   public get getMatricula(): string | undefined {

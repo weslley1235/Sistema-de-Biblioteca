@@ -12,13 +12,14 @@ type GetFullAddressResponse = {
   unidade: string;
   bairro: string;
   localidade: string;
-  uf: string;
-  estado: string;
+  uf?: string;
+  estado?: string;
   regiao: string;
   ibge: string;
   gia: string;
   ddd: string;
   siafi: string;
+  erro?: boolean;
 };
 
 export class Viacep implements IZipCodeProvider {
@@ -28,12 +29,10 @@ export class Viacep implements IZipCodeProvider {
     zipcode: string,
   ): Promise<Response<ZipcodeResponse>> {
     const fullAddress = await this.http.get<undefined, GetFullAddressResponse>({
-      endpoint: `/ws/${zipcode}/json/`,
+      endpoint: `https://viacep.com.br/ws/${zipcode}/json/`,
     });
 
     if (fullAddress.isFail) {
-      console.error(fullAddress.error?.metadata);
-
       return {
         isFail: true,
         error: fullAddress.error,
@@ -41,6 +40,12 @@ export class Viacep implements IZipCodeProvider {
     }
 
     const response = fullAddress.success?.value as GetFullAddressResponse;
+    if (response.erro || !response.localidade) {
+      return {
+        isFail: true,
+        error: { message: 'CEP não encontrado no ViaCEP.' },
+      };
+    }
 
     return {
       isFail: false,
@@ -48,7 +53,7 @@ export class Viacep implements IZipCodeProvider {
         value: {
           city: response.localidade,
           service: 'viacep',
-          state: response.estado,
+          state: response.uf || response.estado || '',
           street: response.logradouro,
           zipcode: response.cep,
         },

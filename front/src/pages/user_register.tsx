@@ -1,18 +1,177 @@
-import { useState } from 'react';
-import { useUserRegister } from './js/user_register';
+import { useState, type FormEvent } from 'react';
+
+type TipoUsuario = '' | 'Aluno' | 'Professor' | 'administracao';
+
+export function useLogin() {
+  const [tipoUsu, setTipoUsu] = useState<TipoUsuario>('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [cpf, setCpf] = useState('');
+  const [matricula, setMatricula] = useState('');
+  const [mensagem, setMensagem] = useState('');
+
+  async function entrar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!tipoUsu) {
+      setMensagem('Selecione o tipo de usuário.');
+      return;
+    }
+
+    const identidade =
+      tipoUsu === 'administracao'
+        ? { matricula: matricula.trim() }
+        : { cpf: cpf.replace(/\D/g, '') };
+
+    try {
+      const resposta = await fetch('/login', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password, ...identidade }),
+      });
+      const resultado: { message?: string; tipoUsu?: string } =
+        await resposta.json();
+      setMensagem(resultado.message || 'Não foi possível entrar.');
+      if (resposta.ok) {
+        window.location.href =
+          resultado.tipoUsu === 'administracao'
+            ? '/index'
+            : '/livros-disponiveis';
+      }
+    } catch {
+      setMensagem('Não foi possível conectar ao servidor.');
+    }
+  }
+
+  return {
+    tipoUsu,
+    email,
+    password,
+    cpf,
+    matricula,
+    mensagem,
+    setTipoUsu,
+    setEmail,
+    setPassword,
+    setCpf,
+    setMatricula,
+    entrar,
+  };
+}
+
+type DadosCadastro = {
+  nome: string;
+  email: string;
+  password: string;
+  cpf: string;
+  tel: string;
+  tipoUsu: string;
+  matricula: string;
+  cep: string;
+  state: string;
+  city: string;
+  street: string;
+};
+
+const cadastroInicial: DadosCadastro = {
+  nome: '',
+  email: '',
+  password: '',
+  cpf: '',
+  tel: '',
+  tipoUsu: '',
+  matricula: '',
+  cep: '',
+  state: '',
+  city: '',
+  street: '',
+};
 
 function UserRegister() {
   const [senhaLoginVisivel, setSenhaLoginVisivel] = useState(false);
-  const {
-    login,
-    aba,
-    dados,
-    mensagem,
-    setAba,
-    alterarCampo,
-    preencherEndereco,
-    cadastrar,
-  } = useUserRegister();
+  const login = useLogin();
+  const [aba, setAba] = useState<'login' | 'cadastro'>('login');
+  const [dados, setDados] = useState(cadastroInicial);
+  const [mensagem, setMensagem] = useState('');
+  const [consultandoCep, setConsultandoCep] = useState(false);
+
+  function alterarCampo(campo: keyof DadosCadastro, valor: string) {
+    setDados((atuais) => ({ ...atuais, [campo]: valor }));
+  }
+
+  async function preencherEndereco(cepInformado: string) {
+    const cep = cepInformado.replace(/\D/g, '');
+    if (cep.length !== 8) return;
+
+    setConsultandoCep(true);
+    try {
+      const resposta = await fetch(`/cep/${cep}`);
+      const endereco: {
+        message?: string;
+        state?: string;
+        city?: string;
+        street?: string;
+      } = await resposta.json();
+
+      if (!resposta.ok) {
+        setMensagem(endereco.message || 'Não foi possível consultar o CEP.');
+        return;
+      }
+
+      setDados((atuais) => ({
+        ...atuais,
+        state: endereco.state || '',
+        city: endereco.city || '',
+        street: endereco.street || '',
+      }));
+      setMensagem('');
+    } catch {
+      setMensagem('Erro ao consultar o CEP.');
+    } finally {
+      setConsultandoCep(false);
+    }
+  }
+
+  async function cadastrar(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const usuario = {
+      ...dados,
+      email: dados.email.trim(),
+      cpf: dados.cpf.replace(/\D/g, ''),
+      tel: dados.tel.replace(/\D/g, ''),
+      cep: dados.cep.replace(/\D/g, ''),
+      state: dados.state.trim(),
+      city: dados.city.trim(),
+      street: dados.street.trim(),
+      matricula: dados.matricula.trim(),
+    };
+
+    try {
+      const resposta = await fetch('/create/user/regular', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(usuario),
+      });
+      const resultado: { message?: string; matricula?: string } =
+        await resposta.json();
+
+      if (!resposta.ok) {
+        setMensagem(resultado.message || 'Erro ao cadastrar usuário.');
+        return;
+      }
+
+      setMensagem(
+        resultado.matricula
+          ? `${resultado.message} Matrícula: ${resultado.matricula}`
+          : resultado.message || 'Usuário cadastrado com sucesso.',
+      );
+      window.location.href = '/livros-disponiveis';
+    } catch {
+      setMensagem('Não foi possível conectar ao servidor.');
+    }
+  }
 
   return (
     <div className="pagina-acesso">
@@ -226,6 +385,13 @@ function UserRegister() {
               }}
               required
             />
+            <button
+              type="button"
+              onClick={() => void preencherEndereco(dados.cep)}
+              disabled={consultandoCep || dados.cep.replace(/\D/g, '').length !== 8}
+            >
+              {consultandoCep ? 'Buscando endereço...' : 'Buscar endereço'}
+            </button>
             <label htmlFor="state">Estado:</label>
             <input
               type="text"

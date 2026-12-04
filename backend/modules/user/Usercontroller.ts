@@ -110,6 +110,8 @@ export class UserController {
         return reply.code(result.status).send(result);
       }
 
+      await this.startSession(request, result.user);
+
       return reply.code(201).send({
         message: result.message,
         matricula: result.matricula,
@@ -144,7 +146,10 @@ export class UserController {
       response = await getAddressUsecase.execute(cep);
 
       if (response.isFail) {
-        console.error(response.error?.metadata);
+        request.log.error(
+          { message: response.error?.message },
+          'Both CEP providers failed',
+        );
 
         return reply.code(401).send({
           message: response.error?.message,
@@ -248,6 +253,7 @@ export class UserController {
       const cpf = usuario.cpf;
 
       return reply.send({
+        id: usuario.id,
         nome: usuario.nome,
         email: usuario.email,
         tel: usuario.tel,
