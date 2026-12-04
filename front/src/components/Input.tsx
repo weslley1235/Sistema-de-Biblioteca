@@ -1,22 +1,14 @@
-import { useState } from 'react';
+import type { InputHTMLAttributes } from 'react';
 
-type InputProps = {
-  labelText: string;
-  inputValue?: number | string;
-  name?: string;
+type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'children'> & {
+  label: string;
 };
 
-export function Input({ inputValue, labelText, name }: InputProps) {
-  const [value, setValue] = useState(inputValue ?? '');
-
+export function Input({ label, id, ...inputProps }: InputProps) {
   return (
-    <label>
-      {labelText}
-      <input
-        name={name}
-        value={value}
-        onChange={(event) => setValue(event.target.value)}
-      />
+    <label className="campo-formulario" htmlFor={id}>
+      {label}
+      <input id={id} {...inputProps} />
     </label>
   );
 }

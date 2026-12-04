@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Input, Select } from '../components';
 
 interface Usuario {
   id: string;
@@ -284,31 +285,26 @@ function ListUsers() {
       <h1>Cadastrar novo usuário</h1>
       <form id="formNovo" onSubmit={cadastrarUsuario}>
         <h2>Novo usuário</h2>
-        <label htmlFor="nomeNovo">Nome:</label>
-        <input id="nomeNovo" name="nome" required />
-        <label htmlFor="emailNovo">E-mail:</label>
-        <input id="emailNovo" name="email" type="email" required />
-        <label htmlFor="senhaNova">Senha:</label>
-        <input
+        <Input label="Nome:" id="nomeNovo" name="nome" required />
+        <Input label="E-mail:" id="emailNovo" name="email" type="email" required />
+        <Input
+          label="Senha:"
           id="senhaNova"
           name="password"
           type="password"
           minLength={8}
           required
         />
-        <label htmlFor="cpfNovo">CPF:</label>
-        <input id="cpfNovo" name="cpf" maxLength={11} required />
-        <label htmlFor="telNovo">Telefone:</label>
-        <input id="telNovo" name="tel" maxLength={11} required />
-        <label htmlFor="tipoNovo">Tipo:</label>
-        <select id="tipoNovo" name="tipoUsu" required defaultValue="">
+        <Input label="CPF:" id="cpfNovo" name="cpf" maxLength={11} required />
+        <Input label="Telefone:" id="telNovo" name="tel" maxLength={11} required />
+        <Select label="Tipo:" id="tipoNovo" name="tipoUsu" required defaultValue="">
           <option value="">Selecione</option>
           <option value="Aluno">Aluno</option>
           <option value="Professor">Professor</option>
           <option value="administração">Administração</option>
-        </select>
-        <label htmlFor="cepNovo">CEP:</label>
-        <input
+        </Select>
+        <Input
+          label="CEP:"
           id="cepNovo"
           name="cep"
           type="text"
@@ -334,8 +330,8 @@ function ListUsers() {
           {consultandoCep ? 'Buscando endereço...' : 'Buscar endereço'}
         </button>
         {mensagemCep && <p role="status">{mensagemCep}</p>}
-        <label htmlFor="stateNovo">Estado:</label>
-        <input
+        <Input
+          label="Estado:"
           id="stateNovo"
           name="state"
           maxLength={2}
@@ -345,8 +341,8 @@ function ListUsers() {
           }
           required
         />
-        <label htmlFor="cityNovo">Cidade:</label>
-        <input
+        <Input
+          label="Cidade:"
           id="cityNovo"
           name="city"
           value={enderecoNovo.city}
@@ -355,8 +351,8 @@ function ListUsers() {
           }
           required
         />
-        <label htmlFor="streetNovo">Rua:</label>
-        <input
+        <Input
+          label="Rua:"
           id="streetNovo"
           name="street"
           value={enderecoNovo.street}
@@ -370,8 +366,7 @@ function ListUsers() {
       {matriculaGerada && (
         <section role="status" aria-live="polite">
           <h2>Aqui está sua matrícula</h2>
-          <label htmlFor="matriculaGerada">Matrícula do administrador:</label>
-          <input id="matriculaGerada" value={matriculaGerada} readOnly />
+          <Input label="Matrícula do administrador:" id="matriculaGerada" value={matriculaGerada} readOnly />
         </section>
       )}
 
@@ -382,57 +377,57 @@ function ListUsers() {
         hidden={!usuarioEditando}
       >
         <h2>Editar usuário</h2>
-        <label htmlFor="nomeEdit">Nome:</label>
-        <input
+        <Input
+          label="Nome:"
           id="nomeEdit"
           value={edicao.nome}
           onChange={(event) => alterarEdicao('nome', event.target.value)}
           required
         />
-        <label htmlFor="emailEdit">E-mail:</label>
-        <input
+        <Input
+          label="E-mail:"
           id="emailEdit"
           type="email"
           value={edicao.email}
           onChange={(event) => alterarEdicao('email', event.target.value)}
           required
         />
-        <label htmlFor="telEdit">Telefone:</label>
-        <input
+        <Input
+          label="Telefone:"
           id="telEdit"
           value={edicao.tel}
           onChange={(event) => alterarEdicao('tel', event.target.value)}
           required
         />
-        <label htmlFor="cpfEdit">CPF (opcional):</label>
-        <input
+        <Input
+          label="CPF (opcional):"
           id="cpfEdit"
           value={edicao.cpf}
           onChange={(event) => alterarEdicao('cpf', event.target.value)}
         />
-        <label htmlFor="cepEdit">CEP:</label>
-        <input
+        <Input
+          label="CEP:"
           id="cepEdit"
           value={edicao.cep}
           onChange={(event) => alterarEdicao('cep', event.target.value)}
           required
         />
-        <label htmlFor="stateEdit">Estado:</label>
-        <input
+        <Input
+          label="Estado:"
           id="stateEdit"
           value={edicao.state}
           onChange={(event) => alterarEdicao('state', event.target.value)}
           required
         />
-        <label htmlFor="cityEdit">Cidade:</label>
-        <input
+        <Input
+          label="Cidade:"
           id="cityEdit"
           value={edicao.city}
           onChange={(event) => alterarEdicao('city', event.target.value)}
           required
         />
-        <label htmlFor="streetEdit">Rua:</label>
-        <input
+        <Input
+          label="Rua:"
           id="streetEdit"
           value={edicao.street}
           onChange={(event) => alterarEdicao('street', event.target.value)}

@@ -143,6 +143,10 @@ input, select {
 
 label { display: block; margin-bottom: 6px; color: var(--tinta); font-weight: 600; transition: color var(--rapido); }
 
+.campo-formulario {
+  margin-bottom: 0;
+}
+
 .campo-senha {
   position: relative;
   margin-bottom: 16px;

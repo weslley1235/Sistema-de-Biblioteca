@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { Input } from '../components';
 
 interface Livro {
   id: string;
@@ -231,26 +232,29 @@ function Home() {
             className="formulario-livro"
             onSubmit={salvarLivro}
           >
-            <input
+            <Input
+              label="Título do livro"
               type="text"
               id="title"
-              placeholder="Título do livro"
+              name="title"
               value={dados.title}
               onChange={(event) => alterarCampo('title', event.target.value)}
               required
             />
-            <input
+            <Input
+              label="Autor"
               type="text"
               id="autor"
-              placeholder="Autor"
+              name="autor"
               value={dados.autor}
               onChange={(event) => alterarCampo('autor', event.target.value)}
               required
             />
-            <input
+            <Input
+              label="Ano"
               type="number"
               id="ano"
-              placeholder="Ano"
+              name="ano"
               value={dados.ano}
               onChange={(event) => alterarCampo('ano', event.target.value)}
               required

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Input } from '../components';
+
 interface Livro {
   id: string;
   title: string;
@@ -168,45 +169,37 @@ export default function NewLoan() {
             name="usuarioId"
             value={usuarioLogado?.id ?? ''}
           />
-          <label>
-            Nome:
-            <input
-              name="nome"
-              value={nome}
-              onChange={(event) => setNome(event.target.value)}
-            />
-          </label>
-          <label>
-            Telefone:
-            <input
-              name="tel"
-              value={tel}
-              onChange={(event) => setTel(event.target.value)}
-            />
-          </label>
-          <Input labelText="CPF" name="cpf" />
-          <label>
-            Data e hora do empréstimo:
-            <input
-              id="dataEmprestimo"
-              name="dataEmprestimo"
-              type="datetime-local"
-              value={dataEmprestimo}
-              onChange={(event) => setDataEmprestimo(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Data e hora de devolução:
-            <input
-              id="dataDevolucao"
-              name="dataDevolucao"
-              type="datetime-local"
-              value={dataDevolucao}
-              onChange={(event) => setDataDevolucao(event.target.value)}
-              required
-            />
-          </label>
+          <Input
+            label="Nome:"
+            name="nome"
+            value={nome}
+            onChange={(event) => setNome(event.target.value)}
+          />
+          <Input
+            label="Telefone:"
+            name="tel"
+            value={tel}
+            onChange={(event) => setTel(event.target.value)}
+          />
+          <Input label="CPF:" name="cpf" />
+          <Input
+            label="Data e hora do empréstimo:"
+            id="dataEmprestimo"
+            name="dataEmprestimo"
+            type="datetime-local"
+            value={dataEmprestimo}
+            onChange={(event) => setDataEmprestimo(event.target.value)}
+            required
+          />
+          <Input
+            label="Data e hora de devolução:"
+            id="dataDevolucao"
+            name="dataDevolucao"
+            type="datetime-local"
+            value={dataDevolucao}
+            onChange={(event) => setDataDevolucao(event.target.value)}
+            required
+          />
 
           <button type="submit" disabled={enviando || !usuarioLogado || !livro}>
             {enviando ? 'Registrando...' : 'Confirmar empréstimo'}
