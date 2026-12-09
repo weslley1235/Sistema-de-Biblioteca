@@ -1,9 +1,9 @@
-import { Response } from '../../../types';
+import { Response } from '../../../types/index.js';
 import {
   IZipCodeProvider,
   ZipcodeResponse,
-} from '../zipcode-provider.interface';
-import { IHttpRequest } from '../../http-request';
+} from '../zipcode-provider.interface.js';
+import { IHttpRequest } from '../../http-request/index.js';
 
 type GetFullAddressResponse = {
   cep: string;
@@ -25,12 +25,10 @@ export class BrasilAPI implements IZipCodeProvider {
     zipcode: string,
   ): Promise<Response<ZipcodeResponse>> {
     const fullAddress = await this.http.get<undefined, GetFullAddressResponse>({
-      endpoint: `/api/cep/v1/${zipcode}`,
+      endpoint: `https://brasilapi.com.br/cep/v1/${zipcode}`,
     });
 
     if (fullAddress.isFail) {
-      console.error(fullAddress.error?.metadata);
-
       return {
         isFail: true,
         error: fullAddress.error,

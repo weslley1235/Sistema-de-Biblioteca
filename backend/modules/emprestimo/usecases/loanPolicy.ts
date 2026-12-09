@@ -1,4 +1,4 @@
-import { ADMIN } from '../../../shared/authentication.js';
+import { ADMIN } from '../../../shared/types/authentication.js';
 
 export type LoanActor = { id: string; tipoUsu: string };
 

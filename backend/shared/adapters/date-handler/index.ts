@@ -1,3 +1,3 @@
-export * from './moment'
-export * from './date-handler.interface'
-export * from './date-fns'
+export * from './moment/index.js'
+export * from './date-handler.interface.js'
+export * from './date-fns/index.js'

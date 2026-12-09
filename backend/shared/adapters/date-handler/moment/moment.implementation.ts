@@ -1,4 +1,4 @@
-import { IDateHandler, Mask } from '../date-handler.interface';
+import { IDateHandler, Mask } from '../date-handler.interface.js';
 import moment from 'moment';
 
 moment.locale('pt-br');

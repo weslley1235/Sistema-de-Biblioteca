@@ -3,7 +3,7 @@ import {
   differenceInDays,
   differenceInMonths,
 } from 'date-fns';
-import { IDateHandler, Mask } from '../date-handler.interface';
+import { IDateHandler, Mask } from '../date-handler.interface.js';
 
 const fromTo: Record<Mask, string> = {
   'dd-mm-yyyy HH:mm:ss': 'dd-MM-yyyy hh:mm:ss',

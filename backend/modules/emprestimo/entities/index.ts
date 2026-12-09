@@ -1,1 +1,1 @@
-export * from './loan.entity';
+export * from './loan.entity.js';

@@ -1,3 +1,3 @@
-export * from './types';
+export * from './types/index.js';
 export * from './databaseStrategy.js';
-export * from './adapters';
+export * from './adapters/index.js';

@@ -44,7 +44,7 @@ export class UpdateUserUsecase {
       return { status: 409, message: 'CPF já cadastrado' };
     }
 
-    const user = new UserEntity({
+    const userResult = UserEntity.create({
       id,
       nome: data.nome,
       email: data.email,
@@ -56,16 +56,16 @@ export class UpdateUserUsecase {
       state: data.state,
       city: data.city,
       street: data.street,
+      password: currentUser.password,
     });
 
-    const validation = user.validate();
-
-    if (validation.isFail) {
+    if (userResult.isFail || !userResult.success) {
       return {
         status: 400,
-        message: validation.error?.message ?? 'Usuário inválido',
+        message: userResult.error?.message ?? 'Usuário inválido',
       };
     }
+    const user = userResult.success.value;
 
     const updated = await this.userRepository.update(user);
 

@@ -1,4 +1,4 @@
-import { Response } from '../../types';
+import { Response } from '../../types/index.js';
 
 export type ZipcodeServices = 'viacep' | 'brasil-api';
 

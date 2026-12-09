@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-import { Configs, IHttpRequest } from '../http-request.interface';
-import { Response } from '../../../types';
+import { Configs, IHttpRequest } from '../http-request.interface.js';
+import { Response } from '../../../types/index.js';
 
 export class Axios implements IHttpRequest {
   public async get<Params, Result>(
@@ -9,13 +9,15 @@ export class Axios implements IHttpRequest {
   ): Promise<Response<Result>> {
     try {
       const resposta = await axios.request({
-        baseURL: configs.endpoint,
+        url: configs.endpoint,
         params: configs.params,
       });
 
       return {
         isFail: false,
-        success: resposta.data,
+        success: {
+          value: resposta.data,
+        },
       };
     } catch (error: any) {
       return {

@@ -1,4 +1,4 @@
-import type { IEntity, Response } from '../../../shared/index';
+import type { IEntity, Response } from '../../../shared/index.js';
 
 export type LoanProps = {
   id: string;

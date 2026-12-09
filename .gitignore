@@ -1,7 +1,9 @@
 node_modules/
+front/dist/
 .yarn/
 .env
 .env.*
 !.env.example
 .DS_Store
 !.env.sample
+backend/dist/

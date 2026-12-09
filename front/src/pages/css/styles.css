@@ -143,8 +143,54 @@ input, select {
 
 label { display: block; margin-bottom: 6px; color: var(--tinta); font-weight: 600; transition: color var(--rapido); }
 
+.campo-formulario {
+  margin-bottom: 0;
+}
+
+.campo-senha {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.campo-senha input {
+  margin-bottom: 0;
+  padding-right: 52px;
+}
+
+.campo-senha .alternar-senha {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 7px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+  box-shadow: none;
+}
+
+.campo-senha .alternar-senha:hover {
+  transform: translateY(-50%);
+  background: transparent;
+  color: var(--tinta);
+  box-shadow: none;
+}
+
+.alternar-senha svg {
+  width: 100%;
+  height: 100%;
+}
+
+.alternar-senha:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
 /* FORMULÁRIOS E MENSAGENS */
-body > form {
+#root > form {
   margin-bottom: 12px;
   padding: 18px;
   border: 1px solid var(--linha);
@@ -154,19 +200,19 @@ body > form {
   animation: entrar .5s backwards;
 }
 
-body > form :is(input, select),
+#root > form :is(input, select),
 .cartao-frente :is(input, select),
 .cartao-verso input {
   margin-bottom: 10px;
   padding: 9px 11px;
 }
 
-body > form button[type='submit'],
+#root > form button[type='submit'],
 section.cadastro button[type='submit'],
 .cartao-frente button,
 .cartao-verso button { width: 100%; }
 
-body > form button[type='submit'] { margin: 4px 0 0; }
+#root > form button[type='submit'] { margin: 4px 0 0; }
 .cartao-frente button, .cartao-verso button { margin: 4px 0 10px; }
 
 #mensagem { min-height: 1.6em; font-weight: 600; animation: entrar .35s; }
@@ -177,7 +223,7 @@ body > form button[type='submit'] { margin: 4px 0 0; }
 /* PÁGINA PRINCIPAL */
 header, main { animation: entrar .5s backwards; }
 
-main {
+.pagina-inicial main {
   display: grid;
   grid-template-columns: minmax(280px, 360px) 1fr;
   gap: 28px;
@@ -529,7 +575,7 @@ body:has(.pagina-acesso) {
 /* RESPONSIVIDADE E ACESSIBILIDADE */
 @media (max-width: 800px) {
   body:not(:has(.pagina-acesso)) { padding: 28px 16px 56px; }
-  main { grid-template-columns: 1fr; }
+  .pagina-inicial main { grid-template-columns: 1fr; }
   section.cadastro { position: static; }
 }
 
@@ -608,7 +654,7 @@ body:has(.pagina-acesso) {
     margin-top: 10px;
   }
 
-  body > button {
+  #root > button {
     min-height: 44px;
     margin-top: 12px;
   }

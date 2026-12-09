@@ -1,8 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 
-import { isAdmin, privateEndpoint } from '../../shared/authentication';
-import { UserController } from './Usercontroller';
-import { getDatabaseProvider } from '../../shared';
+import { isAdmin, privateEndpoint } from '../../shared/types/authentication.js';
+import { UserController } from './Usercontroller.js';
+import { getDatabaseProvider } from '../../shared/index.js';
 
 type IdRoute = { Params: { id: string } };
 
@@ -29,7 +29,7 @@ export default async function userRoutes(server: FastifyInstance) {
     userController.registerRegular(request, reply),
   );
 
-  server.get('/user', { preHandler: privateEndpoint }, (request, reply) =>
+  server.get('/user', { preHandler: isAdmin }, (request, reply) =>
     userController.list(request, reply),
   );
 
