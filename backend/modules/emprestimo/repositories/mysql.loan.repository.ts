@@ -1,6 +1,6 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
-import mysqlDatabase from '../../../../database/mysql';
+import mysqlDatabase from '../../../../database/mysql.js';
 import { LOAN_NOT_FOUND } from './loan.repository.interface.js';
 import type { IDateHandler, Response } from '../../../shared/index.js';
 import type { Loan } from '../entities/index.js';

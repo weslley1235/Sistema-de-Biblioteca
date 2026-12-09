@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-import { Configs, IHttpRequest } from '../http-request.interface';
-import { Response } from '../../../types';
+import { Configs, IHttpRequest } from '../http-request.interface.js';
+import { Response } from '../../../types/index.js';
 
 export class Axios implements IHttpRequest {
   public async get<Params, Result>(

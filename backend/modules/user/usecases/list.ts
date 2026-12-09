@@ -1,7 +1,6 @@
 import { RowDataPacket } from 'mysql2';
 import mysqlDatabase from '../../../../database/mysql.js';
 import { type DatabaseProvider } from '../../../shared/index.js';
-import database from '../../../../database/db.js';
 
 export type ListedUser = {
   id: string;
@@ -17,17 +16,11 @@ export type ListedUser = {
 };
 
 export class ListUsersUsecase {
-  constructor(private readonly provider: DatabaseProvider) {}
+  constructor(_provider: DatabaseProvider) {}
 
   public async execute(): Promise<ListedUser[]> {
     const sqlInstruction =
       'SELECT id, nome, email, tel, tipoUsu, cpf, cep, state, city, street FROM usuarios ORDER BY nome';
-
-    if (this.provider === 'postgresql') {
-      const result = await database.query<ListedUser>(sqlInstruction);
-
-      return result.rows;
-    }
 
     const [result] =
       await mysqlDatabase.query<Array<ListedUser & RowDataPacket>>(

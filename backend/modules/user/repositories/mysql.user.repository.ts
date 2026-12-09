@@ -1,13 +1,13 @@
 import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
 
-import mysqlDatabase from '../../../../database/mysql';
-import type { Response } from '../../../shared/index';
-import { User, UserTypesProp } from '../entities/index';
-import { USER_NOT_FOUND } from './user.repository.interface';
+import mysqlDatabase from '../../../../database/mysql.js';
+import type { Response } from '../../../shared/index.js';
+import { User, UserTypesProp } from '../entities/index.js';
+import { USER_NOT_FOUND } from './user.repository.interface.js';
 import type {
   IUserRepository,
   UserCredentials,
-} from './user.repository.interface';
+} from './user.repository.interface.js';
 
 export type UserRow = RowDataPacket & {
   id: string;

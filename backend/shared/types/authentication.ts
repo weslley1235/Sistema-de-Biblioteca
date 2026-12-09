@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { databaseStrategy, getDatabaseProvider } from './databaseStrategy';
-import { Response } from './types';
-import { User } from '../modules/user/entities';
+import { databaseStrategy, getDatabaseProvider } from '../databaseStrategy.js';
+import type { Response } from './response.type.js';
+import type { User } from '../../modules/user/entities/index.js';
 
 export const ADMIN = 'administracao';
 

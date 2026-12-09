@@ -1,4 +1,4 @@
-import { fastify } from 'fastify';
+import  fastify  from 'fastify';
 import fastifyStatic from '@fastify/static';
 import fastifyCookie from '@fastify/cookie';
 import fastifySession from '@fastify/session';

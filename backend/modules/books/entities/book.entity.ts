@@ -1,4 +1,4 @@
-import { IEntity, Response } from '../../../shared';
+import { IEntity, Response } from '../../../shared/index.js';
 
 export type BookProps = {
   id: string;

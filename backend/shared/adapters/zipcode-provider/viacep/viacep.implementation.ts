@@ -1,9 +1,9 @@
-import { Response } from '../../../types';
+import { Response } from '../../../types/index.js';
 import {
   IZipCodeProvider,
   ZipcodeResponse,
-} from '../zipcode-provider.interface';
-import { IHttpRequest } from '../../http-request';
+} from '../zipcode-provider.interface.js';
+import { IHttpRequest } from '../../http-request/index.js';
 
 type GetFullAddressResponse = {
   cep: string;

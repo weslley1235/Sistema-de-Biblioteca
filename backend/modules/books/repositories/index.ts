@@ -1,3 +1,3 @@
 
-export * from './book.repository';
-export * from './books.repository.interface';
+export { MysqlBookRepository } from './book.repository.js';
+export * from './books.repository.interface.js';

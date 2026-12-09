@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface Emprestimo {
   id: string;
@@ -20,8 +20,9 @@ interface LivroEmprestado extends Emprestimo {
 
 export function useBooksBorrowed() {
   const [emprestimos, setEmprestimos] = useState<LivroEmprestado[]>([]);
+  const [isAdmin, setIsAdmin] = useState(false);
 
-  async function buscarEmprestimos(): Promise<LivroEmprestado[]> {
+  const buscarEmprestimos = useCallback(async (): Promise<LivroEmprestado[]> => {
     const resposta = await fetch('/emprestimo');
     if (!resposta.ok) throw new Error();
 
@@ -37,27 +38,45 @@ export function useBooksBorrowed() {
     );
 
     return comLivros.filter((item): item is LivroEmprestado => item !== null);
-  }
+  }, []);
 
-  async function carregarEmprestimos() {
+  const carregarEmprestimos = useCallback(async () => {
     try {
       setEmprestimos(await buscarEmprestimos());
     } catch {
       window.alert('Erro ao carregar os empréstimos.');
     }
-  }
+  }, [buscarEmprestimos]);
 
   useEffect(() => {
     let cancelado = false;
 
-    buscarEmprestimos().then((dados) => {
-      if (!cancelado) window.alert('Erro ao carregar empréstimos.');
-    });
+    buscarEmprestimos()
+      .then((dados) => {
+        if (!cancelado) setEmprestimos(dados);
+      })
+      .catch(() => {
+        if (!cancelado) window.alert('Erro ao carregar os empréstimos.');
+      });
+
+    fetch('/user/me')
+      .then(async (resposta) => {
+        if (!resposta.ok) return false;
+        const usuario: { tipoUsu?: string } = await resposta.json();
+        return usuario.tipoUsu === 'administracao';
+      })
+      .then((admin) => {
+        if (!cancelado) setIsAdmin(admin);
+      })
+      .catch(() => {
+        if (!cancelado) setIsAdmin(false);
+      });
+
     return () => {
       cancelado = true;
     };
-  });
-  
+  }, [buscarEmprestimos]);
+
   async function devolverLivro(id: string) {
     try {
       const resposta = await fetch(`/emprestimo/${id}`, { method: 'PUT' });
@@ -84,11 +103,11 @@ export function useBooksBorrowed() {
     });
   }
 
-  return { emprestimos, devolverLivro, formatarData };
+  return { emprestimos, isAdmin, devolverLivro, formatarData };
 }
 
 function BooksBorrowed() {
-  const { emprestimos, devolverLivro, formatarData } = useBooksBorrowed();
+  const { emprestimos, isAdmin, devolverLivro, formatarData } = useBooksBorrowed();
 
   return (
     <>
@@ -102,9 +121,11 @@ function BooksBorrowed() {
                 <p>Ano: {item.livro.ano}</p>
                 <p>Data do empréstimo: {formatarData(item.dataEmprestimo)}</p>
                 <p>Data da devolução: {formatarData(item.dataDevolucao)}</p>
-                <button type="button" onClick={() => devolverLivro(item.id)}>
-                  Devolver livro
-                </button>
+                {isAdmin && (
+                  <button type="button" onClick={() => devolverLivro(item.id)}>
+                    Devolver livro
+                  </button>
+                )}
                 <hr />
               </div>
             ))

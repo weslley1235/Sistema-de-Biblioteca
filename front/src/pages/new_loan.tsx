@@ -104,16 +104,14 @@ export default function NewLoan() {
         window.alert(
           `${resultado.mensagem}\nData do empréstimo: ${resultado.dataEmprestimo}`,
         );
-        window.location.href = isAdmin
-          ? '/livros-emprestados'
-          : '/livros-disponiveis';
+        window.location.href = '/livros-emprestados';
       } catch {
         window.alert('Erro ao realizar empréstimo.');
       } finally {
         setEnviando(false);
       }
     },
-    [dataEmprestimo, dataDevolucao, isAdmin],
+    [dataEmprestimo, dataDevolucao],
   );
 
   return (

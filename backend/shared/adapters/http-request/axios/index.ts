@@ -1,1 +1,1 @@
-export * from './axios.implementation';
+export * from './axios.implementation.js';

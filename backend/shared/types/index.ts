@@ -1,2 +1,2 @@
-export * from './entity.inteface';
-export * from './response.type';
+export * from './entity.inteface.js';
+export * from './response.type.js';

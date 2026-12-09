@@ -1,3 +1,2 @@
-export { MysqlLoanRepository } from './mysql.loan.repository';
-export { LoanRepository as PostgresqlLoanRepository } from './loan.repository';
-export * from './loan.repository.interface';
+export { MysqlLoanRepository } from './mysql.loan.repository.js';
+export * from './loan.repository.interface.js';

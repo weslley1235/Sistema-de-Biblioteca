@@ -1,5 +1,5 @@
-import type { Response } from '../../../shared/index';
-import type { User } from '../entities/index';
+import type { Response } from '../../../shared/index.js';
+import type { User } from '../entities/index.js';
 
 export const USER_NOT_FOUND = 'Registro não encontrado';
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 interface Livro {
   id: string;
@@ -7,77 +7,112 @@ interface Livro {
   ano: number;
 }
 
+interface DadosLivrosDisponiveis {
+  livros: Livro[];
+  livrosEmprestados: string[];
+  isAdmin: boolean;
+  mensagem: string;
+}
+
 export function useBooksAvailable() {
   const [livros, setLivros] = useState<Livro[]>([]);
   const [livrosEmprestados, setLivrosEmprestados] = useState<string[]>([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [mensagem, setMensagem] = useState('');
+  const [carregando, setCarregando] = useState(true);
 
-  async function carregarLivros() {
-    try {
-      const [respostaLivros, respostaEmprestimos, respostaUsuario] =
-        await Promise.all([
-          fetch('/livro'),
-          fetch('/emprestimo/livros-ativos'),
-          fetch('/user/me'),
-        ]);
-      if (!respostaLivros.ok) throw new Error();
-
-      const dadosLivros: Livro[] = await respostaLivros.json();
-      const dadosEmprestimos: string[] = respostaEmprestimos.ok
-        ? await respostaEmprestimos.json()
-        : [];
-
-      setLivros(Array.isArray(dadosLivros) ? dadosLivros : []);
-      setLivrosEmprestados(
-        Array.isArray(dadosEmprestimos) ? dadosEmprestimos : [],
+  const buscarDadosLivros = useCallback(async (): Promise<DadosLivrosDisponiveis> => {
+    const respostaLivros = await fetch('/livro');
+    if (!respostaLivros.ok) {
+      throw new Error(
+        respostaLivros.status === 401
+          ? 'Sua sessão expirou. Entre novamente para ver os livros.'
+          : 'Erro ao carregar livros disponíveis.',
       );
-      if (respostaUsuario.ok) {
-        const usuario: { tipoUsu?: string } = await respostaUsuario.json();
-        setIsAdmin(usuario.tipoUsu === 'administracao');
-      }
-    } catch {
-      setMensagem('Erro ao carregar livros disponíveis.');
     }
-  }
+
+    const dadosLivros: Livro[] = await respostaLivros.json();
+    const [resultadoEmprestimos, resultadoUsuario] = await Promise.allSettled([
+      fetch('/emprestimo/livros-ativos'),
+      fetch('/user/me'),
+    ]);
+
+    let livrosEmprestados: string[] = [];
+    let mensagem = '';
+    if (
+      resultadoEmprestimos.status === 'fulfilled' &&
+      resultadoEmprestimos.value.ok
+    ) {
+      const dadosEmprestimos: string[] = await resultadoEmprestimos.value.json();
+      livrosEmprestados = Array.isArray(dadosEmprestimos)
+        ? dadosEmprestimos
+        : [];
+    } else {
+      mensagem = 'Não foi possível verificar quais livros já estão emprestados.';
+    }
+
+    let isAdmin = false;
+    if (
+      resultadoUsuario.status === 'fulfilled' &&
+      resultadoUsuario.value.ok
+    ) {
+      const usuario: { tipoUsu?: string } = await resultadoUsuario.value.json();
+      isAdmin = usuario.tipoUsu === 'administracao';
+    }
+
+    return {
+      livros: Array.isArray(dadosLivros) ? dadosLivros : [],
+      livrosEmprestados,
+      isAdmin,
+      mensagem,
+    };
+  }, []);
+
+  const aplicarDados = useCallback((dados: DadosLivrosDisponiveis) => {
+    setLivros(dados.livros);
+    setLivrosEmprestados(dados.livrosEmprestados);
+    setIsAdmin(dados.isAdmin);
+    setMensagem(dados.mensagem);
+  }, []);
+
+  const carregarLivros = useCallback(async () => {
+    setCarregando(true);
+    try {
+      aplicarDados(await buscarDadosLivros());
+    } catch (erro) {
+      setMensagem(
+        erro instanceof Error
+          ? erro.message
+          : 'Erro ao carregar livros disponíveis.',
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }, [aplicarDados, buscarDadosLivros]);
 
   useEffect(() => {
     let cancelado = false;
-
-    Promise.all([
-      fetch('/livro'),
-      fetch('/emprestimo/livros-ativos'),
-      fetch('/user/me'),
-    ])
-      .then(async ([respostaLivros, respostaEmprestimos, respostaUsuario]) => {
-        if (!respostaLivros.ok) throw new Error();
-
-        const dadosLivros: Livro[] = await respostaLivros.json();
-        const dadosEmprestimos: string[] = respostaEmprestimos.ok
-          ? await respostaEmprestimos.json()
-          : [];
-        let admin = false;
-
-        if (respostaUsuario.ok) {
-          const usuario: { tipoUsu?: string } = await respostaUsuario.json();
-          admin = usuario.tipoUsu === 'administracao';
-        }
-
+    buscarDadosLivros()
+      .then((dados) => {
+        if (!cancelado) aplicarDados(dados);
+      })
+      .catch((erro: unknown) => {
         if (!cancelado) {
-          setLivros(Array.isArray(dadosLivros) ? dadosLivros : []);
-          setLivrosEmprestados(
-            Array.isArray(dadosEmprestimos) ? dadosEmprestimos : [],
+          setMensagem(
+            erro instanceof Error
+              ? erro.message
+              : 'Erro ao carregar livros disponíveis.',
           );
-          setIsAdmin(admin);
         }
       })
-      .catch(() => {
-        if (!cancelado) setMensagem('Erro ao carregar livros disponíveis. ');
+      .finally(() => {
+        if (!cancelado) setCarregando(false);
       });
+
     return () => {
       cancelado = true;
     };
-  }, []);
+  }, [aplicarDados, buscarDadosLivros]);
 
   async function excluirLivro(id: string) {
     if (!window.confirm('Deseja realmente excluir este livro?')) return;
@@ -93,12 +128,25 @@ export function useBooksAvailable() {
     }
   }
 
-  return { livros, livrosEmprestados, isAdmin, mensagem, excluirLivro };
+  return {
+    livros,
+    livrosEmprestados,
+    isAdmin,
+    mensagem,
+    carregando,
+    excluirLivro,
+  };
 }
 
 function BooksAvailable() {
-  const { livros, livrosEmprestados, isAdmin, mensagem, excluirLivro } =
-    useBooksAvailable();
+  const {
+    livros,
+    livrosEmprestados,
+    isAdmin,
+    mensagem,
+    carregando,
+    excluirLivro,
+  } = useBooksAvailable();
   const livrosDisponiveis = livros.filter(
     (livro) => !livrosEmprestados.includes(livro.id),
   );
@@ -108,6 +156,9 @@ function BooksAvailable() {
       <main>
         <h1>Livros disponíveis</h1>
         <div id="listaLivros">
+          {!carregando && livrosDisponiveis.length === 0 && !mensagem && (
+            <p>Nenhum livro disponível no momento.</p>
+          )}
           {livrosDisponiveis.map((livro) => (
             <div className="livro" key={livro.id}>
               <h3>Nome: {livro.title}</h3>
@@ -130,6 +181,7 @@ function BooksAvailable() {
             </div>
           ))}
         </div>
+        {carregando && <p role="status">Carregando livros...</p>}
         {mensagem && <p role="status">{mensagem}</p>}
       </main>
       <button type="button" onClick={() => (window.location.href = '/index')}>

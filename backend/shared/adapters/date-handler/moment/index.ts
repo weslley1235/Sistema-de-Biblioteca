@@ -1,2 +1,2 @@
-export * from './moment.implementation';
+export * from './moment.implementation.js';
 

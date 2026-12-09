@@ -1,6 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 
-import { ADMIN } from '../../../shared/authentication.js';
+import { ADMIN } from '../../../shared/types/authentication.js';
 import {
   databaseStrategy,
   type DatabaseProvider,

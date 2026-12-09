@@ -1,11 +1,11 @@
-import { IHttpRequest, Response, Axios } from '../../../shared';
+import { IHttpRequest, Response, Axios } from '../../../shared/index.js';
 import {
   BrasilAPI,
   IZipCodeProvider,
   Viacep,
   ZipcodeResponse,
   ZipcodeServices,
-} from '../../../shared/adapters/zipcode-provider';
+} from '../../../shared/adapters/zipcode-provider/index.js';
 
 class GetAddress {
   constructor(private readonly zipCodeProvider: IZipCodeProvider) {}

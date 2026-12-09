@@ -1,1 +1,1 @@
-export * from './viacep.implementation';
+export * from './viacep.implementation.js';

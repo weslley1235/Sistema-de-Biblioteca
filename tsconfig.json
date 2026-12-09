@@ -1,16 +1,19 @@
+
 {
   "compilerOptions": {
+    "outDir": "./backend/dist",
+    "rootDir": ".",
     "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "allowJs": true,
     "checkJs": false,
     "strict": true,
-    "noEmit": true,
+    "noEmit": false,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": [ "server.ts", "backend", "database", "types"],
-  "exclude": ["node_modules"]
+  "include": ["server.ts", "backend", "database", "types"],
+  "exclude": ["node_modules", "front", "backend/dist"]
 }

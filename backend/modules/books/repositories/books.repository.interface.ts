@@ -1,5 +1,5 @@
-import type { Response } from '../../../shared';
-import type { Book } from '../entities';
+import type { Response } from '../../../shared/index.js';
+import type { Book } from '../entities/index.js';
 
 interface IRepository<Entity> {
   save(prop: Entity): Promise<Response<void>>;

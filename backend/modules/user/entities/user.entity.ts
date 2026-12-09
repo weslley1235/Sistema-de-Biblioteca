@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt';
 
-import type { IEntity, Response } from '../../../shared/index';
+import type { IEntity, Response } from '../../../shared/index.js';
 import { generateAdminMatricula } from './matricula.js';
 
 export type UserTypesProp = 'administracao' | 'usuario' | 'Professor' | 'Aluno';

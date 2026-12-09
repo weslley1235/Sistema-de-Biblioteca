@@ -1,4 +1,4 @@
-import { ADMIN } from '../../../shared/authentication.js';
+import { ADMIN } from '../../../shared/types/authentication.js';
 import type { User } from '../entities/index.js';
 
 type LoginIdentity = Pick<User, 'tipoUsu' | 'matricula' | 'cpf'>;

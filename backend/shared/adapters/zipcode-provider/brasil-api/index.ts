@@ -1,1 +1,1 @@
-export * from './brasil-api.implementation';
+export * from './brasil-api.implementation.js';

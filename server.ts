@@ -1,14 +1,13 @@
 
-import { PostBookRepository } from './backend/modules/books/repositories/book.repository';
-import {fastifyStatic,fastifyCookie,fastifySession,path,fileURLToPath} from './backend/config';
-import {requireAdminPage,requireAdminApi,requireBookListApi,requireLoginApi} from './backend/shared/authentication';
-import server from './backend/fastify';
+import {fastifyStatic,fastifyCookie,fastifySession,path,fileURLToPath} from './backend/config.js';
+import {requireAdminPage,requireAdminApi,requireBookListApi,requireLoginApi} from './backend/shared/types/authentication.js';
+import server from './backend/fastify.js';
 
-import userRoutes from './backend/modules/user/routes';
-import loanRoutes from './backend/modules/emprestimo/routes';
+import userRoutes from './backend/modules/user/routes.js';
+import loanRoutes from './backend/modules/emprestimo/routes.js';
 
-import { BookController } from './backend/modules/books/bookController';
-import { getDatabaseProvider } from './backend/shared';
+import { BookController } from './backend/modules/books/bookController.js';
+import { getDatabaseProvider } from './backend/shared/index.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 3333);
@@ -27,7 +26,6 @@ type DestroyRoute = {
   Querystring: { definitive?: string };
 };
 
-const bookRepository = new PostBookRepository();
 const bookController = new BookController(getDatabaseProvider());
 
 // Configurações
