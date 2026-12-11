@@ -8,18 +8,8 @@ import {
   IHttpRequest,
   type DatabaseProvider,
 } from '../../shared/index.js';
-import {
-  DestroyUserFactory,
-  ListUsersFactory,
-  LoginUserFactory,
-  RegisterUserFactory,
-  UpdateUserFactory,
-} from './usecases/index.js';
-import {
-  userValidation,
-  userLoginValidation,
-  userUpdateValidation,
-} from './validator.js';
+import {DestroyUserFactory,ListUsersFactory,LoginUserFactory,RegisterUserFactory,UpdateUserFactory} from './usecases/index.js';
+import {userValidation,userLoginValidation,userUpdateValidation} from './validator.js';
 import { GetAddressFactory } from './usecases/getAddress.js';
 
 type IdParams = FastifyRequest<{
@@ -99,7 +89,8 @@ export class UserController {
 
       if (validation.data.tipoUsu === 'administracao') {
         return reply.code(403).send({
-          message: 'A criação de administradores exige uma sessão administrativa',
+          message:
+            'A criação de administradores exige uma sessão administrativa',
         });
       }
 

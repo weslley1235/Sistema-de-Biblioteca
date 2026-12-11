@@ -6,7 +6,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['node_modules/', 'front/dist/'] },
+  { ignores: ['node_modules/', 'front/dist/', 'backend/dist/'] },
   js.configs.recommended,
   {
     files: ['server.js', 'database/**/*.js', 'backend/**/*.js', 'banco/**/*.js'],

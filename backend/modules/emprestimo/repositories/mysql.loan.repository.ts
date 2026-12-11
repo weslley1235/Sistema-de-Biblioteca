@@ -4,10 +4,7 @@ import mysqlDatabase from '../../../../database/mysql.js';
 import { LOAN_NOT_FOUND } from './loan.repository.interface.js';
 import type { IDateHandler, Response } from '../../../shared/index.js';
 import type { Loan } from '../entities/index.js';
-import type {
-  ILoanRepository,
-  LoanListItem,
-} from './loan.repository.interface.js';
+import type {ILoanRepository,LoanListItem} from './loan.repository.interface.js';
 
 type LoanRow = RowDataPacket &
   Omit<LoanListItem, 'devolvido'> & { devolvido: number };
