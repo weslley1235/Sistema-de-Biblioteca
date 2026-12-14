@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Input } from '../components';
+import { apiFetch } from '../api';
 
 interface Livro {
   id: string;
@@ -46,7 +47,7 @@ export default function NewLoan() {
       }
 
       try {
-        const resposta = await fetch(`/livro/${livroId}`);
+        const resposta = await apiFetch(`/livro/${livroId}`);
         if (!resposta.ok) throw new Error();
         setLivro(await resposta.json());
       } catch {
@@ -60,14 +61,14 @@ export default function NewLoan() {
   useEffect(() => {
     async function carregarUsuario() {
       try {
-        const respostaUsuario = await fetch('/user/me');
+        const respostaUsuario = await apiFetch('/user/me');
         if (!respostaUsuario.ok) throw new Error();
 
         const usuario: UsuarioResumo = await respostaUsuario.json();
         setUsuarioLogado(usuario);
 
         if (usuario.tipoUsu === 'administracao') {
-          const respostaUsuarios = await fetch('/user');
+          const respostaUsuarios = await apiFetch('/user');
           if (!respostaUsuarios.ok) throw new Error();
           setUsuarios(await respostaUsuarios.json());
         }
@@ -88,7 +89,7 @@ export default function NewLoan() {
 
       setEnviando(true);
       try {
-        const resposta = await fetch('/emprestimo', {
+        const resposta = await apiFetch('/emprestimo', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

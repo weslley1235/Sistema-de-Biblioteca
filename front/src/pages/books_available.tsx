@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 
 interface Livro {
   id: string;
@@ -22,7 +23,7 @@ export function useBooksAvailable() {
   const [carregando, setCarregando] = useState(true);
 
   const buscarDadosLivros = useCallback(async (): Promise<DadosLivrosDisponiveis> => {
-    const respostaLivros = await fetch('/livro');
+    const respostaLivros = await apiFetch('/livro');
     if (!respostaLivros.ok) {
       throw new Error(
         respostaLivros.status === 401
@@ -33,8 +34,8 @@ export function useBooksAvailable() {
 
     const dadosLivros: Livro[] = await respostaLivros.json();
     const [resultadoEmprestimos, resultadoUsuario] = await Promise.allSettled([
-      fetch('/emprestimo/livros-ativos'),
-      fetch('/user/me'),
+      apiFetch('/emprestimo/livros-ativos'),
+      apiFetch('/user/me'),
     ]);
 
     let livrosEmprestados: string[] = [];
@@ -118,7 +119,7 @@ export function useBooksAvailable() {
     if (!window.confirm('Deseja realmente excluir este livro?')) return;
 
     try {
-      const resposta = await fetch(`/livro/${id}`, { method: 'DELETE' });
+      const resposta = await apiFetch(`/livro/${id}`, { method: 'DELETE' });
       const resultado: { mensagem?: string; message?: string } =
         await resposta.json();
       window.alert(resultado.mensagem || resultado.message);

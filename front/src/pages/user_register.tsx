@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Input, PasswordInput, Select } from '../components';
+import { apiFetch } from '../api';
 
 type TipoUsuario = '' | 'Aluno' | 'Professor' | 'administracao';
 
@@ -25,7 +26,7 @@ export function useLogin() {
         : { cpf: cpf.replace(/\D/g, '') };
 
     try {
-      const resposta = await fetch('/login', {
+      const resposta = await apiFetch('/login', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -106,7 +107,7 @@ function UserRegister() {
 
     setConsultandoCep(true);
     try {
-      const resposta = await fetch(`/cep/${cep}`);
+      const resposta = await apiFetch(`/cep/${cep}`);
       const endereco: {
         message?: string;
         state?: string;
@@ -149,7 +150,7 @@ function UserRegister() {
     };
 
     try {
-      const resposta = await fetch('/create/user/regular', {
+      const resposta = await apiFetch('/create/user/regular', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(usuario),

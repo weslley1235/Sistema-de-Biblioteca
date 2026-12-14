@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 
 interface Emprestimo {
   id: string;
@@ -23,14 +24,14 @@ export function useBooksBorrowed() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const buscarEmprestimos = useCallback(async (): Promise<LivroEmprestado[]> => {
-    const resposta = await fetch('/emprestimo');
+    const resposta = await apiFetch('/emprestimo');
     if (!resposta.ok) throw new Error();
 
     const dados: Emprestimo[] = await resposta.json();
     const ativos = dados.filter((emprestimo) => !emprestimo.devolvido);
     const comLivros = await Promise.all(
       ativos.map(async (emprestimo) => {
-        const respostaLivro = await fetch(`/livro/${emprestimo.livroId}`);
+        const respostaLivro = await apiFetch(`/livro/${emprestimo.livroId}`);
         if (!respostaLivro.ok) return null;
         const livro: Livro = await respostaLivro.json();
         return { ...emprestimo, livro };
@@ -59,7 +60,7 @@ export function useBooksBorrowed() {
         if (!cancelado) window.alert('Erro ao carregar os empréstimos.');
       });
 
-    fetch('/user/me')
+    apiFetch('/user/me')
       .then(async (resposta) => {
         if (!resposta.ok) return false;
         const usuario: { tipoUsu?: string } = await resposta.json();
@@ -79,7 +80,7 @@ export function useBooksBorrowed() {
 
   async function devolverLivro(id: string) {
     try {
-      const resposta = await fetch(`/emprestimo/${id}`, { method: 'PUT' });
+      const resposta = await apiFetch(`/emprestimo/${id}`, { method: 'PUT' });
       const resultado: { mensagem?: string } = await resposta.json();
       window.alert(resultado.mensagem || 'Não foi possível devolver o livro.');
       if (resposta.ok) await carregarEmprestimos();

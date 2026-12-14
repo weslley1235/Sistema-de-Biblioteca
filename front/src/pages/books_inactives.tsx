@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { apiFetch } from '../api';
 
 interface Livro {
   id: string;
@@ -13,7 +14,7 @@ export function useBooksInactives() {
 
   async function carregarLivros() {
     try {
-      const resposta = await fetch('/livro?inactive=true');
+      const resposta = await apiFetch('/livro?inactive=true');
       if (!resposta.ok) throw new Error();
       const dados: Livro[] = await resposta.json();
       setLivros(Array.isArray(dados) ? dados : []);
@@ -26,7 +27,7 @@ export function useBooksInactives() {
   useEffect(() => {
     let cancelado = false;
 
-    fetch('/livro?inactive=true')
+    apiFetch('/livro?inactive=true')
       .then(async (resposta) => {
         if (!resposta.ok) throw new Error();
         const dados: Livro[] = await resposta.json();
@@ -47,7 +48,7 @@ export function useBooksInactives() {
 
   async function reativarLivro(id: string) {
     try {
-      const resposta = await fetch(`/livro/${id}?reactivate=true`, {
+      const resposta = await apiFetch(`/livro/${id}?reactivate=true`, {
         method: 'PUT',
       });
       if (!resposta.ok) throw new Error();
@@ -63,7 +64,7 @@ export function useBooksInactives() {
     }
 
     try {
-      const resposta = await fetch(`/livro/${id}?definitive=true`, {
+      const resposta = await apiFetch(`/livro/${id}?definitive=true`, {
         method: 'DELETE',
       });
       if (!resposta.ok) throw new Error();

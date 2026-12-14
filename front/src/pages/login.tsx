@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Input, PasswordInput, Select } from '../components';
+import { apiFetch } from '../api';
 
 type TipoUsuario = '' | 'Aluno' | 'Professor' | 'administracao';
 
@@ -25,7 +26,7 @@ export function useLogin() {
         : { cpf: cpf.replace(/\D/g, '') };
 
     try {
-      const resposta = await fetch('/login', {
+      const resposta = await apiFetch('/login', {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

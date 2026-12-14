@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Input, Select } from '../components';
+import { apiFetch } from '../api';
 
 interface Usuario {
   id: string;
@@ -51,8 +52,9 @@ export function useListUsers() {
 
   async function carregarUsuarios() {
     try {
-      const resposta = await fetch('/user');
+      const resposta = await apiFetch('/user');
       if (!resposta.ok) throw new Error();
+
       const dados: Usuario[] = await resposta.json();
       setUsuarios(Array.isArray(dados) ? dados : []);
     } catch {
@@ -63,14 +65,19 @@ export function useListUsers() {
   useEffect(() => {
     let cancelado = false;
 
-    fetch('/user')
+    apiFetch('/user')
       .then(async (resposta) => {
         if (!resposta.ok) throw new Error();
+
         const dados: Usuario[] = await resposta.json();
-        if (!cancelado) setUsuarios(Array.isArray(dados) ? dados : []);
+        if (!cancelado) {
+          setUsuarios(Array.isArray(dados) ? dados : []);
+        }
       })
       .catch(() => {
-        if (!cancelado) window.alert('Erro ao carregar usuários.');
+        if (!cancelado) {
+          window.alert('Erro ao carregar usuários.');
+        }
       });
 
     return () => {
@@ -88,8 +95,10 @@ export function useListUsers() {
 
     setConsultandoCep(true);
     setMensagemCep('');
+
     try {
-      const resposta = await fetch(`/cep/${cep}`);
+      const resposta = await apiFetch(`/cep/${cep}`);
+
       const endereco: {
         message?: string;
         state?: string;
@@ -118,26 +127,31 @@ export function useListUsers() {
   async function cadastrarUsuario(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMatriculaGerada(null);
+
     const form = event.currentTarget;
     const formulario = Object.fromEntries(new FormData(form));
+
     const dados = {
       ...formulario,
       cpf: String(formulario.cpf || '').replace(/\D/g, ''),
       tel: String(formulario.tel || '').replace(/\D/g, ''),
       cep: String(formulario.cep || '').replace(/\D/g, ''),
     };
+
     const tipoUsu = String(formulario.tipoUsu || '');
+
     const rota =
       tipoUsu === 'administração'
         ? '/create/user/admin'
         : '/create/user/regular';
 
     try {
-      const resposta = await fetch(rota, {
+      const resposta = await apiFetch(rota, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados),
       });
+
       const resultado: { message?: string; matricula?: string } =
         await resposta.json();
 
@@ -151,9 +165,11 @@ export function useListUsers() {
       } else {
         window.alert(resultado.message || 'Usuário cadastrado com sucesso.');
       }
+
       form.reset();
       setEnderecoNovo(enderecoNovoVazio);
       setMensagemCep('');
+
       await carregarUsuarios();
     } catch {
       window.alert('Não foi possível conectar ao servidor.');
@@ -162,6 +178,7 @@ export function useListUsers() {
 
   function iniciarEdicao(usuario: Usuario) {
     setUsuarioEditando(usuario.id);
+
     setEdicao({
       nome: usuario.nome,
       email: usuario.email,
@@ -172,6 +189,7 @@ export function useListUsers() {
       city: usuario.city || '',
       street: usuario.street || '',
     });
+
     requestAnimationFrame(() =>
       formEditarRef.current?.scrollIntoView({ behavior: 'smooth' }),
     );
@@ -193,11 +211,12 @@ export function useListUsers() {
     };
 
     try {
-      const resposta = await fetch(`/user/${usuarioEditando}`, {
+      const resposta = await apiFetch(`/user/${usuarioEditando}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(dados),
       });
+
       const resultado: { message?: string } = await resposta.json();
 
       if (!resposta.ok) {
@@ -206,6 +225,7 @@ export function useListUsers() {
       }
 
       window.alert(resultado.message || 'Usuário atualizado com sucesso.');
+
       cancelarEdicao();
       await carregarUsuarios();
     } catch {
@@ -222,18 +242,25 @@ export function useListUsers() {
     if (!window.confirm('Deseja realmente excluir este usuário?')) return;
 
     try {
-      const resposta = await fetch(`/user/${id}`, { method: 'DELETE' });
+      const resposta = await apiFetch(`/user/${id}`, {
+        method: 'DELETE',
+      });
+
       const resultado: { message?: string; propriaConta?: boolean } =
         await resposta.json();
+
       if (!resposta.ok) {
         window.alert(resultado.message || 'Erro ao excluir usuário.');
         return;
       }
+
       if (resultado.propriaConta) {
         window.location.href = '/';
         return;
       }
+
       window.alert(resultado.message || 'Usuário excluído com sucesso.');
+
       await carregarUsuarios();
     } catch {
       window.alert('Não foi possível conectar ao servidor.');
@@ -283,10 +310,19 @@ function ListUsers() {
   return (
     <>
       <h1>Cadastrar novo usuário</h1>
+
       <form id="formNovo" onSubmit={cadastrarUsuario}>
         <h2>Novo usuário</h2>
+
         <Input label="Nome:" id="nomeNovo" name="nome" required />
-        <Input label="E-mail:" id="emailNovo" name="email" type="email" required />
+        <Input
+          label="E-mail:"
+          id="emailNovo"
+          name="email"
+          type="email"
+          required
+        />
+
         <Input
           label="Senha:"
           id="senhaNova"
@@ -295,14 +331,29 @@ function ListUsers() {
           minLength={8}
           required
         />
+
         <Input label="CPF:" id="cpfNovo" name="cpf" maxLength={11} required />
-        <Input label="Telefone:" id="telNovo" name="tel" maxLength={11} required />
-        <Select label="Tipo:" id="tipoNovo" name="tipoUsu" required defaultValue="">
+        <Input
+          label="Telefone:"
+          id="telNovo"
+          name="tel"
+          maxLength={11}
+          required
+        />
+
+        <Select
+          label="Tipo:"
+          id="tipoNovo"
+          name="tipoUsu"
+          required
+          defaultValue=""
+        >
           <option value="">Selecione</option>
           <option value="Aluno">Aluno</option>
           <option value="Professor">Professor</option>
           <option value="administração">Administração</option>
         </Select>
+
         <Input
           label="CEP:"
           id="cepNovo"
@@ -314,12 +365,14 @@ function ListUsers() {
           onChange={(event) => {
             const cep = event.target.value.replace(/\D/g, '').slice(0, 8);
             alterarEnderecoNovo('cep', cep);
+
             if (cep.length === 8) {
               void preencherEnderecoNovo(cep);
             }
           }}
           required
         />
+
         <button
           type="button"
           onClick={() => void preencherEnderecoNovo(enderecoNovo.cep)}
@@ -329,28 +382,28 @@ function ListUsers() {
         >
           {consultandoCep ? 'Buscando endereço...' : 'Buscar endereço'}
         </button>
+
         {mensagemCep && <p role="status">{mensagemCep}</p>}
+
         <Input
           label="Estado:"
           id="stateNovo"
           name="state"
           maxLength={2}
           value={enderecoNovo.state}
-          onChange={(event) =>
-            alterarEnderecoNovo('state', event.target.value)
-          }
+          onChange={(event) => alterarEnderecoNovo('state', event.target.value)}
           required
         />
+
         <Input
           label="Cidade:"
           id="cityNovo"
           name="city"
           value={enderecoNovo.city}
-          onChange={(event) =>
-            alterarEnderecoNovo('city', event.target.value)
-          }
+          onChange={(event) => alterarEnderecoNovo('city', event.target.value)}
           required
         />
+
         <Input
           label="Rua:"
           id="streetNovo"
@@ -361,12 +414,19 @@ function ListUsers() {
           }
           required
         />
+
         <button type="submit">Cadastrar</button>
       </form>
+
       {matriculaGerada && (
         <section role="status" aria-live="polite">
           <h2>Aqui está sua matrícula</h2>
-          <Input label="Matrícula do administrador:" id="matriculaGerada" value={matriculaGerada} readOnly />
+          <Input
+            label="Matrícula do administrador:"
+            id="matriculaGerada"
+            value={matriculaGerada}
+            readOnly
+          />
         </section>
       )}
 
@@ -377,6 +437,7 @@ function ListUsers() {
         hidden={!usuarioEditando}
       >
         <h2>Editar usuário</h2>
+
         <Input
           label="Nome:"
           id="nomeEdit"
@@ -384,6 +445,7 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('nome', event.target.value)}
           required
         />
+
         <Input
           label="E-mail:"
           id="emailEdit"
@@ -392,6 +454,7 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('email', event.target.value)}
           required
         />
+
         <Input
           label="Telefone:"
           id="telEdit"
@@ -399,12 +462,14 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('tel', event.target.value)}
           required
         />
+
         <Input
           label="CPF (opcional):"
           id="cpfEdit"
           value={edicao.cpf}
           onChange={(event) => alterarEdicao('cpf', event.target.value)}
         />
+
         <Input
           label="CEP:"
           id="cepEdit"
@@ -412,6 +477,7 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('cep', event.target.value)}
           required
         />
+
         <Input
           label="Estado:"
           id="stateEdit"
@@ -419,6 +485,7 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('state', event.target.value)}
           required
         />
+
         <Input
           label="Cidade:"
           id="cityEdit"
@@ -426,6 +493,7 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('city', event.target.value)}
           required
         />
+
         <Input
           label="Rua:"
           id="streetEdit"
@@ -433,7 +501,9 @@ function ListUsers() {
           onChange={(event) => alterarEdicao('street', event.target.value)}
           required
         />
+
         <button type="submit">Salvar alteração</button>
+
         <button type="button" onClick={cancelarEdicao}>
           Cancelar
         </button>
@@ -447,9 +517,11 @@ function ListUsers() {
             <p>Telefone: {usuario.tel}</p>
             <p>CPF: {usuario.cpf}</p>
             <p>Tipo: {usuario.tipoUsu}</p>
+
             <button type="button" onClick={() => iniciarEdicao(usuario)}>
               Editar
             </button>
+
             <button type="button" onClick={() => excluirUsuario(usuario.id)}>
               Excluir
             </button>

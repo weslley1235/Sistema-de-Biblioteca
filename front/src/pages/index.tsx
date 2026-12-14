@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Input } from '../components';
+import { apiFetch } from '../api';
 
 interface Livro {
   id: string;
@@ -29,8 +30,8 @@ export function useHome() {
   async function carregarLivros() {
     try {
       const [respostaLivros, respostaEmprestimos] = await Promise.all([
-        fetch('/livro'),
-        fetch('/emprestimo'),
+        apiFetch('/livro'),
+        apiFetch('/emprestimo'),
       ]);
 
       if (!respostaLivros.ok) throw new Error('Erro ao carregar os livros.');
@@ -52,7 +53,7 @@ export function useHome() {
   useEffect(() => {
     let cancelado = false;
 
-    Promise.all([fetch('/livro'), fetch('/emprestimo')])
+    Promise.all([apiFetch('/livro'), apiFetch('/emprestimo')])
       .then(async ([respostaLivros, respostaEmprestimos]) => {
         if (!respostaLivros.ok) throw new Error();
 
@@ -72,7 +73,7 @@ export function useHome() {
         if (!cancelado) setMensagem('Não foi possível carregar os livros.');
       });
 
-    fetch('/user/me')
+    apiFetch('/user/me')
       .then(async (resposta) => {
         if (!resposta.ok) return null;
         return (await resposta.json()) as { nome?: string };
@@ -106,7 +107,7 @@ export function useHome() {
     evento.preventDefault();
 
     try {
-      const resposta = await fetch(
+      const resposta = await apiFetch(
         livroEditando ? `/livro/${livroEditando}` : '/livro',
         {
           method: livroEditando ? 'PUT' : 'POST',
@@ -129,7 +130,7 @@ export function useHome() {
 
   async function excluirLivro(id: string) {
     try {
-      const resposta = await fetch(`/livro/${id}`, { method: 'DELETE' });
+      const resposta = await apiFetch(`/livro/${id}`, { method: 'DELETE' });
       const resultado: { mensagem?: string } = await resposta.json();
       setMensagem(resultado.mensagem || 'Não foi possível excluir o livro.');
       if (resposta.ok) await carregarLivros();
