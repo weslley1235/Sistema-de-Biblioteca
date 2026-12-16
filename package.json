@@ -9,7 +9,8 @@
     "prestart": "yarn build:frontend",
     "build:backend": "tsc",
     "dev": "concurrently -k -n backend,frontend -c blue,green \"node --import tsx server.ts\" \"vite --config front/vite.config.ts\"",
-    "dev:build": "yarn build:frontend && node --import tsx server.ts",
+    "dev:frontend": "vite --config front/vite.config.ts",
+    "dev:backend": "node --import tsx server.ts",
     "build:frontend": "vite build --config front/vite.config.ts",
     "preview:frontend": "vite preview --config front/vite.config.ts",
     "typecheck:frontend": "tsc --project front/tsconfig.json --noEmit",
@@ -24,6 +25,7 @@
   "license": "ISC",
   "dependencies": {
     "@fastify/cookie": "^11.1.2",
+    "@fastify/cors": "^11.4.3",
     "@fastify/session": "^11.1.3",
     "@fastify/static": "^10.1.5",
     "axios": "^1.21.1",

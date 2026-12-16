@@ -44,7 +44,7 @@ server.register(fastifySession, {
 });
 
 server.register(fastifyStatic, {
-  root: path.join(__dirname, 'front', 'dist'),
+  root: path.join(process.cwd(), 'front', 'dist'),
 });
 
 server.register(fastifyStatic, {

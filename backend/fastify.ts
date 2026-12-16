@@ -1,13 +1,11 @@
-import { fastify } from './config.js';
+import { fastify, fastifyCors } from './config.js';
 
-const server = fastify(); /*({
-  logger: {
-    transport: {
-      target: 'pino-pretty',
-      options: { colorize: true },
-    },
-  },
+const server = fastify();
+
+server.register(fastifyCors, {
+  origin: 'http://localhost:5173',
+  credentials: true,
 });
-*/
 
 export default server;
+
